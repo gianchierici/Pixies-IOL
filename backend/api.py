@@ -22,8 +22,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
-from . import (categorias, cuenta, demo, impacto, incentivos, iol_mcp, mercado, opciones, primer_paso, seguimiento,
-               simulacion, simular, swipe, verificador)
+from . import (categorias, cuenta, demo, impacto, incentivos, iol_mcp, mercado, noticias, opciones, primer_paso, seguimiento,
+               simulacion, simular, swipe)
 from .perfiles import CARTERAS_EJEMPLO, PERFILES, PerfilGranular
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,34 +34,56 @@ AVISO = "Información de mercado según el perfil elegido. No es recomendación 
 app = FastAPI(title="Copiloto Inversor", version="0.2",
               description="Información de mercado según tu perfil, con datos del MCP de IOL (solo lectura). "
                           "No es recomendación de inversión.")
-_cache: dict = {"t": 0.0, "snap": None, "fuente": None, "error": None}
+_cache: dict = {"t": 0.0, "snap": None, "fuente": None, "error": None, "actualizando": False}
 _lock = threading.Lock()
 
 
-def snap() -> dict:
+def _ejemplo() -> dict:
+    with open(mercado.EJEMPLO, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _refrescar() -> None:
+    """Arma el snapshot en vivo desde el MCP (tarda: el MCP atiende de a una llamada). Corre en segundo plano."""
+    s, fuente, error = None, None, None
+    try:
+        s, fuente = mercado.get_snapshot(), "en vivo (MCP de IOL)"
+    except iol_mcp.SinConexion as e:
+        error = str(e)
+    except (iol_mcp.ErrorMCP, httpx.HTTPError, KeyError, ValueError) as e:
+        error = f"El MCP no respondió bien ({type(e).__name__}: {e})"
+    except Exception as e:  # que un error en segundo plano nunca deje la app trabada en "actualizando"
+        error = f"Error armando el snapshot ({type(e).__name__}: {e})"
     with _lock:
-        if _cache["snap"] is not None and time.time() - _cache["t"] < SNAP_SEGUNDOS:
+        if s is not None:
+            _cache.update(t=time.time(), snap=s, fuente=fuente)
+        _cache.update(error=error, actualizando=False)
+
+
+def snap() -> dict:
+    """Nunca bloquea esperando al MCP: devuelve el último snapshot que haya (en vivo, guardado o de ejemplo)
+    y, si está vencido y la cuenta está conectada, lo actualiza en segundo plano."""
+    with _lock:
+        vencido = _cache["snap"] is None or time.time() - _cache["t"] >= SNAP_SEGUNDOS
+        if not iol_mcp.conectado():
+            if vencido or _cache["fuente"] != "snapshot de ejemplo (datos reales del MCP del 12/12)":
+                _cache.update(t=time.time(), snap=_ejemplo(), fuente="snapshot de ejemplo (datos reales del MCP del 12/12)",
+                              error=None)
             return _cache["snap"]
-        s, fuente, error = None, None, None
-        if iol_mcp.conectado():
-            try:
-                s, fuente = mercado.get_snapshot(), "en vivo (MCP de IOL)"
-            except iol_mcp.SinConexion as e:
-                error = str(e)
-            except (iol_mcp.ErrorMCP, httpx.HTTPError, KeyError, ValueError) as e:
-                error = f"El MCP no respondió bien ({type(e).__name__}: {e})"
-                s = mercado.ultimo_guardado()
-                fuente = "último dato guardado del MCP" if s else None
-        if s is None:
-            with open(mercado.EJEMPLO, encoding="utf-8") as f:
-                s = json.load(f)
-            fuente = "snapshot de ejemplo (datos reales del MCP del 12/12)"
-        _cache.update(t=time.time(), snap=s, fuente=fuente, error=error)
-        return s
+        if _cache["snap"] is None:
+            g = mercado.ultimo_guardado()
+            _cache.update(t=0.0, snap=g or _ejemplo(),
+                          fuente="último dato guardado del MCP (actualizando…)" if g else
+                          "snapshot de ejemplo (actualizando desde el MCP…)")
+        if vencido and not _cache["actualizando"]:
+            _cache["actualizando"] = True
+            threading.Thread(target=_refrescar, daemon=True).start()
+        return _cache["snap"]
 
 
 def _invalidar():
-    _cache.update(t=0.0, snap=None)
+    with _lock:
+        _cache.update(t=0.0, snap=None)
 
 
 Perfil = Literal["conservador", "moderado", "agresivo"]
@@ -75,10 +97,6 @@ class ConRespuestas(BaseModel):
 class PrimerPaso(ConRespuestas):
     ahorro: float = Field(500_000, gt=0)
     dias: int = Field(0, ge=0, description="días desde que abrió la cuenta")
-
-
-class Verificar(BaseModel):
-    texto: str = Field(..., min_length=3, max_length=5000)
 
 
 class SeguimientoDemo(ConRespuestas):
@@ -131,6 +149,7 @@ def auth_salir():
 def salud():
     s = snap()
     return {"ok": True, "asof": s.get("asof"), "perfiles": PERFILES, "fuente": _cache["fuente"],
+            "actualizando": _cache["actualizando"],
             "conectada": iol_mcp.conectado(), "error": _cache["error"], "llamadas_mcp": iol_mcp.cliente().llamadas,
             "fuentes": s.get("fuentes", {})}
 
@@ -159,6 +178,16 @@ def _cartera(perfil: str, origen: str):
 def get_inicio(perfil: Perfil = "moderado", origen: Literal["cuenta", "ejemplo"] = "cuenta"):
     c, de = _cartera(perfil, origen)
     return {**impacto.inicio(snap(), perfil, c), "origen": de}
+
+
+@app.get("/api/noticias")
+def get_noticias(perfil: Perfil = "moderado", origen: Literal["cuenta", "ejemplo"] = "cuenta"):
+    """Noticias del día de IOL Research, ordenadas por cuánto tocan TU cartera y TU perfil."""
+    c, de = _cartera(perfil, origen)
+    pos = None
+    if de == "tu cuenta de IOL":
+        pos = cuenta.resumen(snap())["posiciones"]
+    return {**noticias.del_dia(noticias.ultimo(), c, perfil, pos), "origen": de}
 
 
 @app.get("/api/explorar")
@@ -195,11 +224,6 @@ def post_primer_paso(body: PrimerPaso):
 @app.post("/api/incentivos")
 def post_incentivos(body: PrimerPaso):
     return incentivos.todos(snap(), _swipe(body.respuestas), body.ahorro, body.dias)
-
-
-@app.post("/api/verificar")
-def post_verificar(body: Verificar):
-    return verificador.verificar(body.texto, snap())
 
 
 @app.get("/api/seguimiento/casos")

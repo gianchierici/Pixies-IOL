@@ -151,4 +151,5 @@ def inicio(snap: dict, perfil: str, cartera: Cartera) -> dict:
                   f"Lo más importante: {frase[0].lower() + frase[1:]}")
     return {"perfil": nombre(perfil), "total": cartera.total, "cartera": cartera.composicion, "alineacion": alin,
             "frase": frase, "conclusion": conclusion, "secciones": sec, "asof": snap.get("asof"),
+            "objetivo": objetivo(perfil), "desvios": desvios(cartera.composicion, perfil),
             "aviso": AVISO_LEGAL}

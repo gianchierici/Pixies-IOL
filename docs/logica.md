@@ -14,7 +14,6 @@ devuelven el JSON de cada endpoint. No hacen llamadas de red: se pueden usar con
 | `GET /seguimiento?perfil=` | `seguimiento.revisar(clave, leer, snap, store, perfil, ahora, swipe)` | `{estado, direccion, dias, evidencia, texto, avisar, sugerencia?, recordatorio?}` |
 | `GET /categoria?perfil=` | `categorias.categoria(observaciones, perfil, snap, swipe)` | `{nombre, base, mapa, escalones, opciones, aviso}` |
 | `GET /incentivos?ahorro=&dias=` | `incentivos.todos(snap, swipe, ahorro, dias)` | `[{id, titulo, texto, fuente, aviso, ...}]` |
-| `POST /verificar {texto}` | `verificador.verificar(texto, snap, monto)` | `{puntaje, nivel, titulo, motivos, alternativa, aclaracion}` |
 
 ```python
 from backend.perfiles import CARTERAS_EJEMPLO
