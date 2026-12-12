@@ -4,3 +4,5 @@ __pycache__/
 .env
 *.tmp
 .datos_usuarios/
+.iol_tokens.json
+.venv/
