@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copiloto Inversor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+/* Sistema visual de la app de IOL (app.invertironline.com): Barlow, violeta primario, sidebar violeta, tarjetas con borde fino */
+:root{
+  --primary-50:#f4f4ff;--primary-100:#eceefb;--primary-200:#e5e5ff;--primary-300:#ccf;--primary-500:#6439ff;--primary-550:#4e26dd;
+  --primary-900:#06083f;--on-surface:#5b5c8c;
+  --grey-50:#f7f7f7;--grey-100:#f2f2f2;--grey-200:#e8e8e8;--grey-500:#999;--disabled:#ddd;
+  --success-100:#ebf8f1;--success-500:#008842;--danger-100:#fdefee;--danger-500:#d52b1e;
+  --warning-100:#fffbe7;--warning-500:#ffd710;--warning-600:#a88e00;--info-100:#ebefff;--info-500:#365ff0;
+  --bg:var(--grey-50);--card:#fff;--ink:var(--primary-900);--ink2:var(--primary-900);--mute:var(--on-surface);--line:var(--disabled);
+  --brand:var(--primary-500);--brand2:var(--primary-550);--brandsoft:var(--primary-200);
+  --ok:var(--success-500);--oksoft:var(--success-100);--warn:var(--warning-600);--warnsoft:var(--warning-100);
+  --bad:var(--danger-500);--badsoft:var(--danger-100);--info:var(--info-500);--infosoft:var(--info-100);
+  --r:8px;--side:88px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Barlow",system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow",sans-serif;margin:0;font-weight:700;color:var(--primary-900)}
+h1{font-size:26px;line-height:1.15}h2{font-size:20px}h3{font-size:17px}
+a{color:var(--brand);font-weight:600}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;padding-left:var(--side)}
+/* sidebar violeta como la de IOL */
+nav{position:fixed;left:0;top:0;bottom:0;width:var(--side);background:var(--primary-500);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;z-index:10;overflow-y:auto}
+nav .marca{width:48px;height:48px;border-radius:12px;background:#fff;color:var(--primary-500);display:grid;place-items:center;font-weight:700;font-size:15px;margin-bottom:10px;letter-spacing:-.3px}
+nav button{width:72px;border:0;background:transparent;color:#fff;border-radius:8px;padding:9px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;line-height:1.15;font-weight:500;opacity:.9}
+nav button i{font-size:19px}
+nav button:hover{background:#7751ff;opacity:1}
+nav button.on{background:#fff;color:var(--primary-500);opacity:1;font-weight:700}
+header.top{background:var(--card);border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5;min-height:64px}
+.logo{font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px;color:var(--primary-900)}
+.logo small{font-size:12px;font-weight:600;color:var(--primary-500);background:var(--primary-200);padding:3px 8px;border-radius:6px}
+.asof{font-size:13px;color:var(--mute);background:var(--grey-100);padding:6px 10px;border-radius:8px}
+main{padding:24px 24px 60px;max-width:1160px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.chip{border:0;background:var(--primary-50);color:var(--primary-500);padding:8px 16px;border-radius:8px;font-weight:600}
+.chip:hover{background:var(--primary-200)}
+.chip.on{background:var(--primary-500);color:#fff}
+.btn{height:44px;padding:0 20px;border:0;border-radius:8px;background:var(--primary-500);color:#fff;font-weight:600}
+.btn:hover{background:var(--primary-550)}
+.btn.sec{background:#fff;border:1px solid var(--primary-500);color:var(--primary-500)}
+.btn.sec:hover{background:var(--primary-50)}
+.btn:disabled{background:var(--disabled);color:var(--grey-500);cursor:not-allowed}
+.kicker{font-size:13px;font-weight:600;color:var(--mute)}
+.mute{color:var(--mute)}.small{font-size:14px}
+.big{font-size:44px;font-weight:700;line-height:1;color:var(--primary-500)}
+.badge{display:inline-block;padding:3px 8px;border-radius:4px;font-size:13px;font-weight:600}
+.s-ok{background:var(--oksoft);color:var(--ok)}.s-warn{background:var(--warnsoft);color:var(--warn)}
+.s-bad{background:var(--badsoft);color:var(--bad)}.s-info{background:var(--infosoft);color:var(--info)}
+.sec{border-left:4px solid var(--line)}
+.sec.ok{border-left-color:var(--ok)}.sec.warn{border-left-color:var(--warning-500)}.sec.bad{border-left-color:var(--bad)}.sec.info{border-left-color:var(--info)}
+ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
+.bar{height:8px;border-radius:99px;background:var(--primary-100);overflow:hidden}.bar>span{display:block;height:100%;background:var(--primary-500)}
+.tj{display:flex;flex-direction:column;gap:8px}
+.tj dl{margin:0;display:grid;gap:6px}.tj dt{font-size:13px;font-weight:600;color:var(--mute)}.tj dd{margin:0}
+.fuente{font-size:13px;color:var(--grey-500)}
+details summary{cursor:pointer;color:var(--brand);font-weight:600;margin-top:6px}
+.swipe{max-width:540px;margin:0 auto;width:100%}
+.swipe .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swipe .btns .btn:last-child{grid-column:1/-1}
+.dots{display:flex;gap:4px}.dots i{width:14px;height:8px;border-radius:4px;background:var(--grey-200)}.dots i.f{background:var(--primary-500)}
+.n5 i.f{background:var(--danger-500)}.n4 i.f{background:#e8792b}.n3 i.f{background:var(--warning-500)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--grey-200);vertical-align:middle}th{font-size:13px;color:var(--mute);font-weight:600;background:var(--grey-50)}
+.timeline{display:flex;gap:6px;flex-wrap:wrap}
+.timeline div{flex:1;min-width:90px;padding:8px;border-radius:8px;font-size:13px;text-align:center}
+.semaforo{width:64px;height:64px;border-radius:50%;flex:none}
+.verde{background:var(--success-500)}.amarillo{background:var(--warning-500)}.rojo{background:var(--danger-500)}
+textarea,input[type=number],select{width:100%;border:1px solid var(--disabled);border-radius:8px;padding:10px 12px;background:#fff}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--primary-300);border-color:var(--primary-500)}
+input[type=range],input[type=checkbox]{accent-color:var(--primary-500)}
+label{font-size:14px;font-weight:600;color:var(--ink);display:flex;flex-direction:column;gap:6px}
+.opt{border:1px solid var(--disabled);border-radius:8px;padding:14px;cursor:pointer;background:#fff;text-align:left}
+.opt.on{border:2px solid var(--primary-500);background:var(--primary-50)}
+footer{font-size:13px;color:var(--mute);text-align:center;padding:16px 24px}
+.err{background:var(--badsoft);color:var(--bad);padding:12px;border-radius:8px}
+@media(max-width:760px){
+  .app{padding-left:0;padding-bottom:72px}
+  nav{top:auto;right:0;width:auto;height:68px;flex-direction:row;justify-content:space-around;padding:6px 4px;overflow-x:auto}
+  nav .marca{display:none}
+  nav button{width:auto;min-width:56px;font-size:11px;padding:6px}
+  header.top,main{padding-left:16px;padding-right:16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav id="nav"></nav>
+  <header class="top">
+    <div class="logo">Copiloto Inversor <small>Prototipo · Hackathon IOL</small></div>
+    <div class="row"><div class="asof" id="asof">cargando datos…</div><div id="conexion"></div></div>
+  </header>
+  <div class="mainwrap"><main id="main"></main>
+  <footer>Prototipo hecho en la hackathon de IOL. No es un sitio oficial de IOL. Solo consulta datos (no opera ni mueve plata). Información de mercado según tu perfil; no es recomendación de inversión. Datos: MCP de IOL, BCRA, INDEC.</footer></div>
+</div>
+<script>
+const VISTAS = [
+  ["inicio","Inicio","fa-house"],["explorar","Explorar","fa-compass"],["mapa","Mi mapa","fa-layer-group"],
+  ["deposito","Primer depósito","fa-piggy-bank"],["seguimiento","Seguimiento","fa-chart-line"],["simulacion","Simulación","fa-flask"],["verificar","¿Es estafa?","fa-shield-halved"]
+];
+const st = {vista:"inicio", perfil:"moderado", riesgoso:false, respuestas:{}, explicando:null,
+            seg:{perfil:"conservador", caso:"tecnologia", semanas:4}, salud:null, origen:"cuenta", sim:{meses:6, monto:1000000}, ahorro:500000, dias:15, eleccion:null};
+try{ Object.assign(st.respuestas, JSON.parse(localStorage.getItem("respuestas")||"{}")) }catch(e){}
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pesos = x => "$" + Math.round(x).toLocaleString("es-AR");
+const pct = (x,d=1) => (x*100).toFixed(d).replace(".",",") + "%";
+const guardar = () => { try{ localStorage.setItem("respuestas", JSON.stringify(st.respuestas)) }catch(e){} };
+
+async function api(path, body){
+  const r = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  if(!r.ok) throw new Error((await r.json().catch(()=>({}))).detail || r.statusText);
+  return r.json();
+}
+function chips(valores, actual, on){
+  return `<div class="row">${valores.map(([v,t]) => `<button class="chip ${v===actual?"on":""}" data-v="${v}">${t}</button>`).join("")}</div>`;
+}
+function bindChips(sel, fn){ document.querySelectorAll(sel+" .chip").forEach(b => b.onclick = () => fn(b.dataset.v)); }
+const PERFILES = [["conservador","Conservador"],["moderado","Moderado"],["agresivo","Agresivo"]];
+const ESTADO = {ok:"Bien",warn:"Atención",bad:"Ojo",info:"Para saber"};
+
+function tarjeta(t){
+  return `<div class="card tj"><div class="row" style="justify-content:space-between"><h3>${esc(t.nombre)}</h3><span class="badge s-info">${esc(t.tipo)}</span></div>
+  <dl><dt>Qué es</dt><dd>${esc(t.que_es)}</dd><dt>Cuánto</dt><dd>${esc(t.cuanto)}</dd>
+  <dt>Qué puede salir mal</dt><dd>${esc(t.riesgo)}</dd><dt>Cuándo tenés la plata</dt><dd>${esc(t.cuando)}</dd></dl>
+  <div class="fuente">Fuente: ${esc(t.fuente)}</div></div>`;
+}
+
+const fecha = iso => iso ? `${iso.slice(8,10)}/${iso.slice(5,7)}/${iso.slice(0,4)}` : "";
+function grafico(fechas, lineas){
+  const W = 900, H = 300, P = {l:44, r:12, t:12, b:28};
+  const todos = lineas.flatMap(l => l.serie);
+  let lo = Math.min(...todos), hi = Math.max(...todos); const m = (hi-lo)*0.08 || 1; lo -= m; hi += m;
+  const x = i => P.l + i * (W-P.l-P.r) / Math.max(1, fechas.length-1);
+  const y = v => P.t + (hi - v) * (H-P.t-P.b) / (hi - lo);
+  const ticks = 5, grid = Array.from({length:ticks}, (_,i) => lo + (hi-lo)*i/(ticks-1));
+  const meses = fechas.map((f,i)=>[f,i]).filter(([f],i,a) => i===0 || f.slice(5,7)!==a[i-1][0].slice(5,7));
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:8px" role="img" aria-label="Evolución de las carteras simuladas">
+    ${grid.map(v => `<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e8e8e8"/><text x="${P.l-6}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#5b5c8c">${Math.round(v)}</text>`).join("")}
+    <line x1="${P.l}" x2="${W-P.r}" y1="${y(100)}" y2="${y(100)}" stroke="#06083f" stroke-width="1" stroke-dasharray="2 3"/>
+    ${meses.map(([f,i]) => `<text x="${x(i)}" y="${H-8}" font-size="11" fill="#5b5c8c">${f.slice(8,10)}/${f.slice(5,7)}</text>`).join("")}
+    ${lineas.map(l => `<polyline fill="none" stroke="${l.color}" stroke-width="${l.ancho}" ${l.guion?'stroke-dasharray="5 4"':""} points="${l.serie.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}"><title>${esc(l.nombre)}</title></polyline>`).join("")}
+  </svg>
+  <div class="row small" style="margin-top:6px">${lineas.map(l => `<span class="row" style="gap:6px"><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="${l.color}" stroke-width="${Math.max(2,l.ancho)}" ${l.guion?'stroke-dasharray="5 4"':""}/></svg>${esc(l.nombre)} <b>${String(Math.round((l.serie.at(-1)-100)*10)/10).replace(".",",")}%</b></span>`).join("")}</div>`;
+}
+function nav(){
+  $("#nav").innerHTML = `<div class="marca">CI</div>` + VISTAS.map(([v,t,ic]) => `<button class="${v===st.vista?"on":""}" data-v="${v}"><i class="fa-solid ${ic}"></i>${t}</button>`).join("");
+  document.querySelectorAll("#nav button").forEach(b => b.onclick = () => ir(b.dataset.v));
+}
+async function ir(v){
+  st.vista = v; nav();
+  $("#main").innerHTML = `<div class="mute">Cargando…</div>`;
+  try{ await VIEWS[v](); }catch(e){ $("#main").innerHTML = `<div class="err">No se pudo cargar: ${esc(e.message)}. ¿Está corriendo la API?</div>`; }
+  window.scrollTo(0,0);
+}
+
+const VIEWS = {
+  async inicio(){
+    const d = await api(`/api/inicio?perfil=${st.perfil}&origen=${st.origen}`);
+    const cta = st.salud?.conectada ? await api("/api/cuenta").catch(() => null) : null;
+    $("#main").innerHTML = `
+      <div class="row" style="justify-content:space-between"><h1>Tu semana, según tu perfil</h1><div id="pf">${chips(PERFILES, st.perfil)}</div></div>
+      <div class="small mute">Elegí el perfil que te dio <a href="https://iol.invertironline.com/User/MiPerfilCliente?evaluarPerfilInversor=True" target="_blank" rel="noopener">el test oficial de IOL</a>. Datos de: <b>${esc(d.origen)}</b> (${pesos(d.total)}).
+        ${st.salud?.conectada ? `<a href="#" id="og">${st.origen==="cuenta" ? "Ver con una cartera de ejemplo" : "Ver con mi cuenta"}</a>` : `<a href="/auth/iol">Conectá tu cuenta de IOL</a> para ver tu cartera real.`}</div>
+      ${cta ? `<div class="card"><div class="row" style="justify-content:space-between"><h2>Mi cuenta de IOL</h2><span class="badge ${cta.solo_lectura?"s-ok":"s-warn"}">Acceso: ${esc(cta.modo)}</span></div>
+        <div class="grid" style="margin-top:10px"><div><div class="kicker">Total</div><b style="font-size:22px">${pesos(cta.total)}</b></div>
+        <div><div class="kicker">Sin invertir</div><b style="font-size:22px">${pesos(cta.saldo)}</b></div>
+        <div><div class="kicker">Invertido</div><b style="font-size:22px">${pesos(cta.invertido)}</b></div></div>
+        ${cta.posiciones.length ? `<table style="margin-top:10px"><tr><th>Activo</th><th>Rubro</th><th>Qué tan movido</th><th>Valor</th></tr>${cta.posiciones.map(p=>`<tr><td><b>${esc(p.ticker)}</b></td><td>${esc(p.rubro)}</td><td>${esc(p.nivel_nombre)}</td><td>${pesos(p.valor)}</td></tr>`).join("")}</table>`
+          : `<p class="mute" style="margin:10px 0 0">Todavía no tenés inversiones: tu plata está quieta. <a href="#" id="pp">Ver tu primer paso</a></p>`}</div>` : ""}
+      <div class="grid">
+        <div class="card"><div class="kicker">Alineación con tu perfil</div><div class="big">${Math.round(d.alineacion)}%</div>
+          <div class="bar" style="margin-top:10px"><span style="width:${d.alineacion}%"></span></div></div>
+        <div class="card" style="grid-column:span 2"><div class="kicker">Lo más importante</div><h2 style="margin-top:6px">${esc(d.frase)}</h2>
+          <p class="mute" style="margin:8px 0 0">${esc(d.conclusion)}</p></div>
+      </div>
+      ${d.secciones.map(s => `
+        <div class="card sec ${s.estado}">
+          <div class="row" style="justify-content:space-between"><h2>${esc(s.etiqueta)}</h2>
+            <div class="row"><span class="badge s-${s.estado}">${ESTADO[s.estado]}</span><span class="small mute">${Math.round(s.peso)}% · ${pesos(s.monto)}</span></div></div>
+          ${s.novedades.length ? `<div class="kicker" style="margin-top:12px">Lo nuevo</div><ul>${s.novedades.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+          <div class="kicker" style="margin-top:8px">Cómo te afecta</div><p style="margin:4px 0">${esc(s.impacto)}</p>
+          ${s.opciones.length ? `<details><summary>Opciones para mantener tu perfil (${s.opciones.length})</summary><div class="grid" style="margin-top:10px">${s.opciones.map(tarjeta).join("")}</div></details>` : ""}
+          <div class="fuente" style="margin-top:8px">Fuentes: ${s.fuentes.map(esc).join(" · ")}</div>
+        </div>`).join("")}
+      <div class="small mute">${esc(d.aviso)}</div>`;
+    bindChips("#pf", v => { st.perfil = v; ir("inicio"); });
+    if($("#og")) $("#og").onclick = e => { e.preventDefault(); st.origen = st.origen==="cuenta" ? "ejemplo" : "cuenta"; ir("inicio"); };
+    if($("#pp")) $("#pp").onclick = e => { e.preventDefault(); ir("deposito"); };
+  },
+
+  async explorar(){
+    const d = await api(`/api/explorar?perfil=${st.perfil}&riesgoso=${st.riesgoso}`);
+    $("#main").innerHTML = `
+      <div class="row" style="justify-content:space-between"><h1>Explorar opciones</h1><div id="pf">${chips(PERFILES, st.perfil)}</div></div>
+      <label style="flex-direction:row;align-items:center"><input type="checkbox" id="rg" ${st.riesgoso?"checked":""}> Ver también opciones de perfiles más arriesgados</label>
+      <div class="grid">${d.opciones.map(tarjeta).join("")}</div>
+      ${st.riesgoso && d.riesgosas?.length ? `<h2>Un escalón más arriesgado</h2><div class="grid">${d.riesgosas.map(tarjeta).join("")}</div>` : ""}
+      <div class="small mute">${esc(d.aviso)}</div>`;
+    bindChips("#pf", v => { st.perfil = v; ir("explorar"); });
+    $("#rg").onchange = e => { st.riesgoso = e.target.checked; ir("explorar"); };
+  },
+
+  async mapa(){
+    const d = await api("/api/swipe", {respuestas: st.respuestas});
+    const n = Object.keys(st.respuestas).length;
+    if(d.fin){
+      const r = d.resumen;
+      $("#main").innerHTML = `<div class="swipe" style="display:flex;flex-direction:column;gap:14px">
+        <h1>Tu mapa de inversiones</h1>
+        <div class="card"><div class="kicker">Cómo repartirías tu plata</div>
+          ${Object.entries(r.objetivo).map(([t,v]) => `<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${esc(t)}</span><b>${Math.round(v)}%</b></div><div class="bar"><span style="width:${v}%"></span></div></div>`).join("")}
+          <div class="small mute">Se parece a un perfil <b>${esc(r.cercano)}</b>.</div></div>
+        ${r.lineas.map(l => `<div class="card sec ${l.estado==="acepta"?"ok":l.estado==="no_entiende"?"info":"warn"}"><h3>${esc(l.mercado)}</h3><p style="margin:4px 0 0">${esc(l.texto)}</p></div>`).join("")}
+        <div class="small mute">${esc(r.aclaracion)}</div>
+        <div class="row"><button class="btn" id="dep">Ver mi primer paso</button><button class="btn sec" id="re">Empezar de nuevo</button></div></div>`;
+      $("#dep").onclick = () => ir("deposito");
+      $("#re").onclick = () => { st.respuestas = {}; guardar(); ir("mapa"); };
+      return;
+    }
+    const t = d.tarjeta;
+    const exp = st.explicando === t.id;
+    $("#main").innerHTML = `<div class="swipe" style="display:flex;flex-direction:column;gap:14px">
+      <div class="row" style="justify-content:space-between"><span class="kicker">${esc(t.nombre_mercado)}</span><span class="small mute">Tarjeta ${n+1}</span></div>
+      <div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="dots">${Array.from({length:t.de},(_,i)=>`<i class="${i<t.nivel?"f":""}"></i>`).join("")}</div>
+        <h1>${esc(t.titulo)}</h1>
+        <div><div class="kicker">Cuánto rinde</div>${esc(t.rinde)}</div>
+        <div><div class="kicker">Lo peor que pasó</div>${esc(t.peor_caida)}</div>
+        <div style="background:var(--bg);padding:12px;border-radius:12px">${esc(t.ejemplo)}</div>
+        ${exp ? `<div style="background:var(--infosoft);padding:12px;border-radius:12px">${esc(t.explicacion)}</div>` : ""}
+        <div class="fuente">Fuente: ${esc(t.fuente)}</div>
+      </div>
+      <div class="btns">
+        <button class="btn" data-r="si">Lo compraría</button>
+        <button class="btn sec" data-r="no">No lo compraría</button>
+        <button class="btn sec" data-r="no_entiendo">${exp ? "Sigo sin entenderlo" : "No lo entiendo"}</button>
+      </div>
+      ${n ? `<button class="btn sec" id="re">Empezar de nuevo</button>` : ""}</div>`;
+    document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => {
+      if(b.dataset.r === "no_entiendo" && !exp){ st.explicando = t.id; return ir("mapa"); }
+      st.explicando = null; st.respuestas[t.id] = b.dataset.r; guardar(); ir("mapa");
+    });
+    if($("#re")) $("#re").onclick = () => { st.respuestas = {}; guardar(); ir("mapa"); };
+  },
+
+  async deposito(){
+    const d = await api("/api/primer-paso", {respuestas: st.respuestas, ahorro: st.ahorro, dias: st.dias});
+    const inc = d.incentivos;
+    const render = i => {
+      if(i.id === "tasas") return `<div class="card"><h3>${esc(i.titulo)}</h3><table><tr><th>Opción</th><th>Por mes</th><th></th></tr>
+        ${i.filas.map(f => `<tr><td>${esc(f.nombre)}<div class="small mute">${esc(f.nota)}</div></td><td><b>${pct(f.mensual,2)}</b></td>
+        <td>${f.le_gana===null?"":`<span class="badge ${f.le_gana?"s-ok":"s-warn"}">${f.le_gana?"Le gana":"Pierde"}</span>`}</td></tr>`).join("")}</table>
+        <p class="small mute" style="margin:8px 0 0">${esc(i.texto)}</p><div class="fuente">Fuente: ${esc(i.fuente)}</div></div>`;
+      if(i.id === "misiones") return `<div class="card"><h3>${esc(i.titulo)}</h3><div class="bar" style="margin:10px 0"><span style="width:${i.progreso*100}%"></span></div>
+        ${i.pasos.map(p => `<div class="row" style="margin:6px 0"><span class="badge ${p.hecho?"s-ok":"s-info"}">${p.hecho?"✓":"·"}</span>${esc(p.texto)}</div>`).join("")}
+        <p class="small" style="margin:8px 0 0"><b>${esc(i.desbloquea)}</b></p></div>`;
+      return `<div class="card"><h3>${esc(i.titulo)}</h3><p style="margin:6px 0">${esc(i.texto)}</p><div class="fuente">Fuente: ${esc(i.fuente)}</div></div>`;
+    };
+    $("#main").innerHTML = `
+      <h1>Tu cuenta está lista. Tu plata, todavía no.</h1>
+      <div class="card row" style="align-items:flex-end">
+        <label style="flex:1;min-width:160px">Cuánto tenés quieto<input type="number" id="ah" value="${st.ahorro}" min="1000" step="10000"></label>
+        <label style="flex:1;min-width:160px">Días desde que abriste la cuenta<input type="number" id="di" value="${st.dias}" min="0"></label>
+        <button class="btn" id="calc">Recalcular</button>
+      </div>
+      ${Object.keys(st.respuestas).length ? "" : `<div class="card s-info">Todavía no armaste tu mapa: usamos lo más simple (fondo de dinero). <a href="#" id="am">Armar mi mapa</a></div>`}
+      <div class="card sec bad"><div class="kicker">Lo que te cuesta esperar</div><p style="margin:6px 0">${esc(d.costo_esperar.texto)}</p><div class="fuente">Fuente: ${esc(d.costo_esperar.fuente)}</div></div>
+      <div class="card sec ok"><div class="kicker">Tu primer paso</div><h2 style="margin:6px 0">${esc(d.paso.texto)}</h2>
+        <p class="mute" style="margin:0 0 12px">${esc(d.paso.cuando)}</p>
+        <button class="btn" id="cta">${esc(d.cta.texto)}</button> <span class="small mute">${d.cta.url ? "" : esc(d.cta.nota)}</span></div>
+      ${d.si_depositas_todo ? `<h2>Si depositás todo</h2><div class="grid">${tarjeta(d.si_depositas_todo)}</div>` : ""}
+      <h2>Más razones para empezar</h2>
+      <div class="grid">${inc.map(render).join("")}</div>
+      <div class="small mute">${esc(d.aviso)} ${esc(inc[0]?.aviso || "")}</div>`;
+    $("#calc").onclick = () => { st.ahorro = +$("#ah").value || 500000; st.dias = +$("#di").value || 0; ir("deposito"); };
+    $("#cta").onclick = () => { if(d.cta.url) window.open(d.cta.url, "_blank", "noopener"); else alert("Acá va el link a la pantalla de depósito de IOL (a confirmar con IOL)."); };
+    if($("#am")) $("#am").onclick = e => { e.preventDefault(); ir("mapa"); };
+  },
+
+  async seguimiento(){
+    let casos = await api("/api/seguimiento/casos");
+    if(st.salud?.conectada) casos = {mi_cuenta: "Mi cuenta de IOL (datos reales)", ...casos};
+    const real = st.seg.caso === "mi_cuenta" && st.salud?.conectada;
+    const d = real ? await api("/api/seguimiento", {perfil: st.seg.perfil, respuestas: st.respuestas})
+                   : await api("/api/seguimiento/demo", {...st.seg, caso: st.seg.caso === "mi_cuenta" ? "tecnologia" : st.seg.caso, respuestas: st.respuestas});
+    const cat = d.sugerencia?.categoria || d.categoria;
+    const colorEstado = {en_linea:"s-ok", observando:"s-warn", recategorizar:"s-bad", sin_datos:"s-info"};
+    const nombreEstado = {en_linea:"En línea", observando:"Observando", recategorizar:"Rehacé el test", sin_datos:"Sin inversiones"};
+    $("#main").innerHTML = `
+      <h1>Seguimiento de tu perfil real</h1>
+      <div class="small mute">${real ? "Con tu cuenta real: se lee como máximo una vez por día (solo lectura) y se guardan solo porcentajes. Hacen falta 4 lecturas en 3 semanas para sugerir un cambio." : "Simulación con carteras de ejemplo: así se ve después de varias semanas de lecturas diarias."}</div>
+      <div class="card row" style="align-items:flex-end">
+        <label style="flex:1;min-width:150px">Perfil del test<select id="sp">${PERFILES.map(([v,t])=>`<option value="${v}" ${v===st.seg.perfil?"selected":""}>${t}</option>`).join("")}</select></label>
+        <label style="flex:2;min-width:220px">Cómo invierte<select id="sc">${Object.entries(casos).map(([v,t])=>`<option value="${v}" ${v===st.seg.caso?"selected":""}>${esc(t)}</option>`).join("")}</select></label>
+        <label style="flex:1;min-width:150px;${real?"visibility:hidden":""}">Semanas: <b id="swv">${st.seg.semanas}</b><input type="range" id="sw" min="1" max="8" value="${st.seg.semanas}"></label>
+      </div>
+      <div class="card"><div class="kicker">Semana a semana</div><div class="timeline" style="margin-top:8px">
+        ${d.linea.map(l => `<div class="${colorEstado[l.estado]}"><b>${l.fecha.slice(8,10)}/${l.fecha.slice(5,7)}</b><br>${nombreEstado[l.estado]}${l.avisar?"<br>🔔 aviso":""}${l.recordatorio?`<br>📩 ${esc(l.recordatorio)}`:""}</div>`).join("")}
+      </div></div>
+      <div class="card sec ${d.estado==="recategorizar"?"bad":d.estado==="observando"?"warn":d.estado==="en_linea"?"ok":"info"}">
+        <span class="badge ${colorEstado[d.estado]}">${nombreEstado[d.estado]}</span>
+        <h2 style="margin:8px 0">${esc(d.texto)}</h2>
+        ${d.evidencia?.length ? `<ul>${d.evidencia.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>` : ""}
+        ${d.faltan_dias ? `<div class="small mute">Si sigue así ${d.faltan_dias} días más, te sugerimos rehacer el test.</div>` : ""}
+        ${d.sugerencia ? `<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:10px" href="${esc(d.sugerencia.rehacer_test.url)}" target="_blank" rel="noopener">${esc(d.sugerencia.rehacer_test.texto)}</a>` : ""}
+      </div>
+      ${d.recordatorio ? `<div class="card"><div class="kicker">Recordatorio de hoy</div><h3>${esc(d.recordatorio.titulo)}</h3><p>${esc(d.recordatorio.texto)}</p></div>` : ""}
+      ${cat ? `
+      <div class="card"><div class="kicker">Tu categoría a medida</div><h1 style="margin:6px 0">${esc(cat.nombre)}</h1>
+        <table><tr><th>Rubro</th><th>En tu cartera</th><th>Qué tan movido</th><th></th></tr>
+        ${cat.mapa.map(f => `<tr><td>${esc(f.nombre)}<div class="small mute">${esc(f.texto)}</div></td>
+          <td style="min-width:90px"><b>${Math.round(f.peso)}%</b><div class="bar"><span style="width:${f.peso}%"></span></div></td>
+          <td><div class="dots n${Math.round(f.nivel_real)}">${[1,2,3,4,5].map(i=>`<i class="${i<=Math.round(f.nivel_real)?"f":""}"></i>`).join("")}</div><div class="small">${esc(f.nivel_nombre)}</div></td>
+          <td><span class="badge ${f.estado==="por_encima"?"s-bad":f.estado==="comodo"?"s-ok":"s-info"}">${{por_encima:"Más de lo que dijiste",comodo:"Cómodo",no_entiende:"A explicar",sin_dato:"Armá tu mapa"}[f.estado]}</span></td></tr>`).join("")}
+        </table></div>
+      ${cat.escalones.some(e=>e.subir||e.bajar) ? `<h2>Próximos escalones</h2><div class="grid">${cat.escalones.filter(e=>e.subir||e.bajar).map(e => `<div class="card"><h3>${esc(e.rubro)}</h3>
+        ${e.subir?`<p style="margin:6px 0">⬆️ ${esc(e.subir.texto)}</p>`:""}${e.bajar?`<p style="margin:6px 0">⬇️ ${esc(e.bajar.texto)}</p>`:""}</div>`).join("")}</div>` : ""}
+      <h2>¿Cómo querés que te mostremos tu información?</h2>
+      <div class="grid">${cat.opciones.map(o => `<button class="opt ${st.eleccion===o.id?"on":""}" data-o="${o.id}"><b>${esc(o.nombre)}</b><div class="small mute">${esc(o.texto)}</div></button>`).join("")}</div>
+      <div class="small mute">${esc(cat.aviso)}</div>` : ""}`;
+    const upd = () => { st.seg = {perfil:$("#sp").value, caso:$("#sc").value, semanas:+$("#sw").value}; ir("seguimiento"); };
+    $("#sp").onchange = upd; $("#sc").onchange = upd; $("#sw").onchange = upd;
+    $("#sw").oninput = e => $("#swv").textContent = e.target.value;
+    document.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { st.eleccion = b.dataset.o; document.querySelectorAll("[data-o]").forEach(x => x.classList.toggle("on", x === b)); });
+  },
+
+  async simulacion(){
+    const sim = st.sim;
+    $("#main").innerHTML = `
+      <div class="row" style="justify-content:space-between"><h1>¿Qué tan acertadas fueron las recomendaciones?</h1><div id="pf">${chips(PERFILES, st.perfil)}</div></div>
+      <div class="small mute">Volvemos a una fecha pasada, aplicamos las mismas reglas de la API con los datos que había ese día (sin mirar el futuro) y vemos qué pasó hasta hoy. Datos del MCP de IOL.</div>
+      <div class="card row" style="align-items:flex-end">
+        <label style="flex:1;min-width:150px">Desde hace<select id="sm">${[3,6,9,12].map(m=>`<option value="${m}" ${m===sim.meses?"selected":""}>${m} meses</option>`).join("")}</select></label>
+        <label style="flex:1;min-width:150px">Monto<input type="number" id="smo" value="${sim.monto}" min="10000" step="100000"></label>
+        <button class="btn" id="sgo">Simular</button>
+      </div>
+      <div id="sres"><div class="card mute"><i class="fa-solid fa-spinner fa-spin"></i> Bajando el historial del MCP de IOL… la primera vez tarda hasta un minuto y medio (después queda en caché).</div></div>`;
+    bindChips("#pf", v => { st.perfil = v; ir("simulacion"); });
+    $("#sgo").onclick = () => { st.sim = {meses:+$("#sm").value, monto:+$("#smo").value || 1000000}; ir("simulacion"); };
+    if(!st.salud?.conectada){ $("#sres").innerHTML = `<div class="card">La simulación usa el historial de precios del MCP. <a href="/auth/iol">Conectá tu cuenta de IOL</a> (solo lectura).</div>`; return; }
+    let d;
+    try{ d = await api(`/api/simulacion?perfil=${st.perfil}&meses=${sim.meses}&monto=${sim.monto}`); }
+    catch(e){ $("#sres").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+    const R = d.resultados, E = d.evaluacion.perfiles, yo = R[st.perfil], ev = E[st.perfil];
+    const fmt = (x) => x==null ? "—" : `${x>=0?"+":"−"}${pct(Math.abs(x))}`;
+    const lineas = [
+      ...PERFILES.map(([p,t]) => ({nombre:t, serie:R[p].serie, color:{conservador:"#008842",moderado:"#6439ff",agresivo:"#d52b1e"}[p], ancho:p===st.perfil?3.5:1.6})),
+      ...Object.values(d.referencias).map((r,i) => ({nombre:r.nombre, serie:r.serie, color:["#999","#365ff0","#a88e00"][i], ancho:1.4, guion:true})),
+    ];
+    $("#sres").innerHTML = `
+      <div class="card sec ${ev.le_gano_a_la_inflacion ? "ok" : ev.caida_dentro_del_perfil ? "warn" : "bad"}">
+        <div class="kicker">Tu perfil ${esc(st.perfil)} · ${fecha(d.desde)} → ${fecha(d.hasta)} · ${pesos(d.monto)}</div>
+        <h2 style="margin:6px 0">${esc(d.texto)}</h2>
+        <div class="row" style="margin-top:6px">
+          <span class="badge ${ev.le_gano_a_la_inflacion?"s-ok":"s-bad"}">${ev.le_gano_a_la_inflacion?"✓ Le ganó":"✗ No le ganó"} a la inflación (${pct(d.inflacion)})</span>
+          <span class="badge ${ev.caida_dentro_del_perfil?"s-ok":"s-bad"}">${ev.caida_dentro_del_perfil?"✓":"✗"} Peor caída ${pct(-yo.caida_max)} (tu perfil acepta ${pct(ev.tolerancia,0)})</span>
+          <span class="badge ${d.evaluacion.coherencia?"s-ok":"s-warn"}">${d.evaluacion.coherencia?"✓":"!"} ${esc(d.evaluacion.coherencia_texto)}</span>
+        </div>
+      </div>
+      <div class="card"><div class="kicker">Cómo evolucionaron $100 invertidos</div>${grafico(d.fechas, lineas)}</div>
+      <div class="grid">${PERFILES.map(([p,t]) => `<div class="card ${p===st.perfil?"sec ok":""}" style="${p===st.perfil?"border-left-color:var(--primary-500)":""}">
+        <div class="row" style="justify-content:space-between"><h3>${t}</h3><span class="badge s-info">Acierto ${E[p].puntaje ?? "—"}%</span></div>
+        <table style="margin-top:6px"><tr><td>En pesos</td><td><b>${fmt(R[p].rend)}</b></td></tr><tr><td>Después de la inflación</td><td><b>${fmt(E[p].rend_real)}</b></td></tr>
+        <tr><td>Peor caída</td><td><b>${pct(-R[p].caida_max)}</b> <span class="small mute">(acepta ${pct(E[p].tolerancia,0)})</span></td></tr></table></div>`).join("")}
+        <div class="card"><h3>Para comparar</h3><table style="margin-top:6px">${Object.values(d.referencias).map(r=>`<tr><td>${esc(r.nombre)}</td><td><b>${fmt(r.rend)}</b></td></tr>`).join("")}
+        <tr><td>Inflación (INDEC)</td><td><b>${fmt(d.inflacion)}</b></td></tr></table></div></div>
+      <div class="card"><h3>Qué te habría recomendado la API el ${fecha(d.desde)} y cómo le fue</h3>
+        <table style="margin-top:8px"><tr><th>Instrumento</th><th>% cartera</th><th>Rindió (pesos)</th><th>En dólares</th><th>Prometía (TIR)</th><th>Rindió anual (US$)</th></tr>
+        ${yo.instrumentos.map(i => `<tr><td><b>${esc(i.ticker)}</b><div class="small mute">${esc(i.tipo)}${i.dur?` · duración ${String(i.dur).replace(".",",")} años`:""}${i.cobrado_usd_cada_100?` · cobró US$${String(i.cobrado_usd_cada_100).replace(".",",")} c/100`:""}</div></td>
+          <td>${String(i.peso).replace(".",",")}%</td><td><span class="badge ${i.rend_ars>=0?"s-ok":"s-bad"}">${fmt(i.rend_ars)}</span></td><td>${fmt(i.rend_usd)}</td>
+          <td>${i.tir_prometida==null?"—":pct(i.tir_prometida)}</td><td>${i.rend_anual_usd==null?"—":`<span class="badge ${i.rend_anual_usd>=i.tir_prometida*0.8?"s-ok":"s-bad"}">${fmt(i.rend_anual_usd)}</span>`}</td></tr>`).join("")}
+        </table></div>
+      <details class="card"><summary>Cómo se calculó</summary><ul>${d.notas.map(n=>`<li class="small">${esc(n)}</li>`).join("")}</ul></details>
+      <div class="small mute">${esc(d.aviso)}</div>`;
+  },
+
+  async verificar(){
+    const EJ = ["Invertí con nosotros y duplicá tu plata en 30 días. Garantizado. Transferí al CBU 0000003100012345678901",
+                "Ganá 5% diario en USDT, cupos limitados, escribime por WhatsApp",
+                "Hola! Te escribimos de IOL, validá tu cuenta en invertironIine.com/login con tu clave",
+                "Plazo fijo UVA al 3% anual + inflación en el banco"];
+    $("#main").innerHTML = `
+      <h1>¿Es estafa?</h1><div class="mute">Pegá el mensaje o la publicidad que te llegó. Lo comparamos con lo que paga hoy el mercado regulado.</div>
+      <div class="card"><textarea id="tx" rows="5" placeholder="Pegá acá el mensaje…"></textarea>
+        <div class="row" style="margin-top:10px">${EJ.map((e,i)=>`<button class="chip" data-e="${i}">Ejemplo ${i+1}</button>`).join("")}<span style="flex:1"></span><button class="btn" id="go">Revisar</button></div></div>
+      <div id="res"></div>`;
+    document.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { $("#tx").value = EJ[b.dataset.e]; });
+    $("#go").onclick = async () => {
+      const texto = $("#tx").value.trim(); if(texto.length < 3) return;
+      $("#res").innerHTML = `<div class="mute">Revisando…</div>`;
+      try{
+        const r = await api("/api/verificar", {texto});
+        $("#res").innerHTML = `<div class="card row" style="align-items:flex-start;flex-wrap:nowrap"><div class="semaforo ${r.nivel}"></div>
+          <div><h2>${esc(r.titulo)}</h2><div class="small mute">Puntaje de alerta: ${r.puntaje}/100</div>
+          ${r.motivos.length ? `<ul>${r.motivos.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>` : `<p>No encontramos señales de alerta.</p>`}</div></div>
+          ${r.alternativa ? `<h2>${esc(r.alternativa.texto)}</h2><div class="grid">${(r.alternativa.opciones||[]).map(tarjeta).join("")}</div>` : ""}
+          <div class="small mute">${esc(r.aclaracion)}</div>`;
+      }catch(e){ $("#res").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+    };
+  },
+};
+
+function conexion(){
+  const s = st.salud;
+  $("#asof").textContent = s ? `Datos al ${new Date(s.asof).toLocaleString("es-AR",{dateStyle:"short",timeStyle:"short"})} · ${s.fuente}` : "API sin conexión";
+  if(s?.error) $("#asof").title = s.error;
+  $("#conexion").innerHTML = !s ? "" : s.conectada
+    ? `<span class="badge s-ok"><i class="fa-solid fa-lock"></i> Cuenta IOL conectada</span> <button class="chip" id="salir">Desconectar</button>`
+    : `<a class="btn" style="display:inline-flex;align-items:center;height:38px;text-decoration:none" href="/auth/iol"><i class="fa-solid fa-link"></i>&nbsp;Conectar mi cuenta IOL</a>`;
+  if($("#salir")) $("#salir").onclick = async () => { await api("/auth/salir", {}); await iniciar(); };
+}
+async function iniciar(){
+  $("#asof").textContent = "cargando datos del MCP de IOL…";
+  try{ st.salud = await api("/api/salud"); }catch(e){ st.salud = null; }
+  conexion(); nav(); ir(st.vista);
+}
+const q = new URLSearchParams(location.search);
+if(q.get("conexion")){
+  history.replaceState(null, "", "/");
+  if(q.get("conexion") === "error") alert("No se pudo conectar la cuenta de IOL: " + (q.get("motivo") || ""));
+}
+iniciar();
+</script>
+</body>
+</html>
