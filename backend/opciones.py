@@ -10,7 +10,7 @@ Todos los números salen del snapshot (MCP de IOL, API REST, BCRA, INDEC). Fórm
 from __future__ import annotations
 
 
-from .perfiles import OBJETIVOS, PERFILES, validar_perfil
+from .perfiles import PERFILES, PerfilGranular, nombre, objetivo, validar_perfil
 
 # Duración máxima (en años) por perfil: cuanto más larga, más se mueve el precio si cambian las tasas
 DURACION_MAX = {"conservador": 1.5, "moderado": 3.0, "agresivo": 99.0}
@@ -138,36 +138,47 @@ def tarjeta_accion(a: dict, snap: dict, monto: float) -> dict:
 
 # ---------- qué opciones mostrar ----------
 
+def _dur_max(perfil, tipo: str) -> float:
+    if isinstance(perfil, PerfilGranular):
+        return perfil.duracion_max.get(tipo, DURACION_MAX[perfil.cercano])
+    return DURACION_MAX[perfil]
+
+
+def _leyes(perfil) -> tuple:
+    return LEYES[perfil.cercano if isinstance(perfil, PerfilGranular) else perfil]
+
+
 def opciones_para(tipo: str, perfil: str, snap: dict, monto: float, n: int = 2) -> list[dict]:
     """Hasta n tarjetas del tipo pedido que entran en el perfil. Orden: mayor rendimiento dentro de lo permitido."""
     perfil = validar_perfil(perfil)
     if tipo == "pesos":
         return [tarjeta_caucion(snap, monto)] if snap.get("caucion", {}).get("tna") else []
     if tipo == "cer":
-        c = [b for b in snap.get("cer", []) if b["tir_real"] > 0 and b["dur"] <= DURACION_MAX[perfil]]
+        c = [b for b in snap.get("cer", []) if b["tir_real"] > 0 and b["dur"] <= _dur_max(perfil, "cer")]
         return [tarjeta_cer(b, snap, monto) for b in sorted(c, key=lambda b: -b["tir_real"])[:n]]
     if tipo == "usd":
-        c = [b for b in snap.get("usd", []) if b["ley"] in LEYES[perfil] and b["dur"] <= DURACION_MAX[perfil]]
+        c = [b for b in snap.get("usd", []) if b["ley"] in _leyes(perfil) and b["dur"] <= _dur_max(perfil, "usd")]
         return [tarjeta_usd(b, snap, monto) for b in sorted(c, key=lambda b: -b["tir"])[:n]]
     if tipo == "acciones":
-        if OBJETIVOS[perfil]["acciones"] == 0:
+        if objetivo(perfil)["acciones"] == 0:
             return []                                    # acciones nunca para conservador
         return [tarjeta_accion(a, snap, monto) for a in snap.get("acciones", [])[:n]]
     raise ValueError(f"tipo desconocido: {tipo}")
 
 
-def explorar(perfil: str, snap: dict, monto: float = 1_000_000, riesgoso: bool = False) -> dict:
+def explorar(perfil, snap: dict, monto: float = 1_000_000, riesgoso: bool = False) -> dict:
     """Opciones del perfil y, si se pide, las del perfil siguiente más arriesgado (con aviso)."""
     perfil = validar_perfil(perfil)
-    tipos = [t for t, v in OBJETIVOS[perfil].items() if v > 0]
-    opciones = [t for tipo in tipos for t in opciones_para(tipo, perfil, snap, monto)]
+    obj = objetivo(perfil)
+    opciones = [t for tipo in obj if obj[tipo] > 0 for t in opciones_para(tipo, perfil, snap, monto)]
     out = {"opciones": opciones, "riesgosas": [], "aviso": None}
-    i = PERFILES.index(perfil)
+    base = perfil.cercano if isinstance(perfil, PerfilGranular) else perfil
+    i = PERFILES.index(base)
     if riesgoso and i < len(PERFILES) - 1:
         siguiente = PERFILES[i + 1]
         vistos = {o["nombre"] for o in opciones}
-        out["riesgosas"] = [t for tipo in OBJETIVOS[siguiente] if OBJETIVOS[siguiente][tipo] > 0
+        out["riesgosas"] = [t for tipo, v in objetivo(siguiente).items() if v > 0
                             for t in opciones_para(tipo, siguiente, snap, monto) if t["nombre"] not in vistos]
         out["aviso"] = (f"Estas opciones corresponden a un perfil {siguiente}: pueden subir y bajar más de lo que "
-                        f"tu perfil {perfil} acepta. Si cambiaste tu forma de invertir, rehacé el test de IOL.")
+                        f"tu perfil {nombre(perfil)} acepta. Si cambiaste tu forma de invertir, rehacé el test de IOL.")
     return out

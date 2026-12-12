@@ -14,7 +14,7 @@ Orden de las secciones: primero lo más grave (bad > warn > ok > info), a igual 
 from __future__ import annotations
 
 from .opciones import caucion_mensual, fecha, opciones_para, pct, pesos
-from .perfiles import AVISO_LEGAL, OBJETIVOS, Cartera, alineacion, desvios, validar_perfil
+from .perfiles import AVISO_LEGAL, Cartera, alineacion, desvios, nombre, objetivo, validar_perfil
 
 ETIQUETAS = {"pesos": "Caución y FCI", "cer": "Bonos que ajustan por inflación (CER)", "usd": "Bonos en dólares",
              "acciones": "Acciones"}
@@ -26,10 +26,10 @@ MAX_NOVEDADES = 3
 
 def _ajuste_perfil(tipo: str, cartera: Cartera, perfil: str) -> str:
     d = desvios(cartera.composicion, perfil)[tipo]
-    obj = OBJETIVOS[perfil][tipo]
+    obj = objetivo(perfil)[tipo]
     if abs(d) < 5:
         return f"Tenés {cartera.composicion.get(tipo, 0):.0f}%, en línea con tu perfil ({obj}%)."
-    return (f"Tenés {cartera.composicion.get(tipo, 0):.0f}% y tu perfil {perfil} sugiere {obj}%: "
+    return (f"Tenés {cartera.composicion.get(tipo, 0):.0f}% y tu perfil {nombre(perfil)} sugiere {obj:.0f}%: "
             f"{'te sobran' if d > 0 else 'te faltan'} {abs(d):.0f} puntos.")
 
 
@@ -51,7 +51,7 @@ def seccion_pesos(snap: dict, cartera: Cartera, perfil: str) -> dict:
                    + _ajuste_perfil("pesos", cartera, perfil))
     return _seccion("pesos", "bad" if pierde else "ok", cartera, novedades, impacto,
                     [snap.get("fuentes", {}).get("caucion", "MCP"), snap.get("fuentes", {}).get("ipc", "INDEC")],
-                    opciones_para("cer" if pierde and OBJETIVOS[perfil]["cer"] else "pesos", perfil, snap,
+                    opciones_para("cer" if pierde and objetivo(perfil)["cer"] else "pesos", perfil, snap,
                                   max(monto, 100_000)))
 
 
@@ -96,10 +96,10 @@ def seccion_acciones(snap: dict, cartera: Cartera, perfil: str) -> dict:
     acc = snap.get("acciones", [])
     tiene = cartera.composicion.get("acciones", 0) > 0
     fuentes = [snap.get("fuentes", {}).get("acciones", "API REST IOL")]
-    if OBJETIVOS[perfil]["acciones"] == 0:
+    if objetivo(perfil)["acciones"] == 0:
         if tiene:
             return _seccion("acciones", "bad", cartera, [],
-                            f"Tu perfil {perfil} no incluye acciones y tenés {cartera.composicion['acciones']:.0f}% en "
+                            f"Tu perfil {nombre(perfil)} no incluye acciones y tenés {cartera.composicion['acciones']:.0f}% en "
                             "ellas: pueden caer mucho en pocos días.", fuentes, [])
         return _seccion("acciones", "info", cartera, [], "Tu perfil no incluye acciones.", fuentes, [])
     novedades = []
@@ -147,8 +147,8 @@ def inicio(snap: dict, perfil: str, cartera: Cartera) -> dict:
     alin = alineacion(cartera.composicion, perfil)
     principal = sec[0]
     frase = FRASES.get((principal["tipo"], principal["estado"]), "Semana sin cambios importantes para tu cartera.")
-    conclusion = (f"Tu cartera vale {pesos(cartera.total)} y está {alin:.0f}% alineada con tu perfil {perfil}. "
+    conclusion = (f"Tu cartera vale {pesos(cartera.total)} y está {alin:.0f}% alineada con tu perfil {nombre(perfil)}. "
                   f"Lo más importante: {frase[0].lower() + frase[1:]}")
-    return {"perfil": perfil, "total": cartera.total, "cartera": cartera.composicion, "alineacion": alin,
+    return {"perfil": nombre(perfil), "total": cartera.total, "cartera": cartera.composicion, "alineacion": alin,
             "frase": frase, "conclusion": conclusion, "secciones": sec, "asof": snap.get("asof"),
             "aviso": AVISO_LEGAL}

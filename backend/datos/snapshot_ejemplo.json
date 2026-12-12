@@ -355,6 +355,100 @@
   "acciones": "API REST IOL /broker/market-data/{s}/quote",
   "mep": "MCP get_yield_curve (MEP implícito AL30D)",
   "ipc": "EJEMPLO (foto de referencia del prompt, 12/12 14:07): reemplazar por INDEC vía datos.gob.ar (tarea A)",
-  "bcra": "EJEMPLO (foto de referencia del prompt): reemplazar por API BCRA v4 (tarea A)"
- }
+  "bcra": "EJEMPLO (foto de referencia del prompt): reemplazar por API BCRA v4 (tarea A)",
+  "historial": "MCP get_price_history (cierres diarios 01/09-11/12/2026)",
+  "fci": "MCP get_fci_funds + get_price_history (cuotaparte); mínimo: VERIFICAR (validate_fci_subscription pide aceptar el reglamento)"
+ },
+ "historial": {
+  "PRCPPEB": {
+   "peor_dia": 0.00045,
+   "fecha_peor_dia": "2026-09-25",
+   "peor_caida_periodo": 0.0,
+   "sigma_1d": 0.00083,
+   "ruedas": 66,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "rend_periodo": 0.05205
+  },
+  "TZXD7": {
+   "peor_dia": -0.00901,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.0149,
+   "sigma_1d": 0.00333,
+   "ruedas": 68,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "rend_periodo": 0.07044
+  },
+  "TZX28": {
+   "peor_dia": -0.01093,
+   "fecha_peor_dia": "2026-11-06",
+   "peor_caida_periodo": -0.01916,
+   "sigma_1d": 0.00467,
+   "ruedas": 68,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "rend_periodo": 0.05672
+  },
+  "GD30D": {
+   "peor_dia": -0.04183,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.15638,
+   "sigma_1d": 0.01679,
+   "ruedas": 68,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "rend_periodo": -0.09389
+  },
+  "AL30D": {
+   "peor_dia": -0.04561,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.15571,
+   "sigma_1d": 0.01615,
+   "ruedas": 68,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "rend_periodo": -0.08699
+  },
+  "GD35D": {
+   "peor_dia": -0.03803,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.20005,
+   "sigma_1d": 0.01869,
+   "ruedas": 68,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "rend_periodo": -0.13819
+  },
+  "GGAL": {
+   "peor_dia": -0.06865,
+   "fecha_peor_dia": "2026-12-01",
+   "peor_caida_periodo": -0.36462,
+   "sigma_1d": 0.03203,
+   "ruedas": 68,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "rend_periodo": -0.30135
+  },
+  "YPFD": {
+   "peor_dia": -0.07214,
+   "fecha_peor_dia": "2026-11-05",
+   "peor_caida_periodo": -0.3878,
+   "sigma_1d": 0.02937,
+   "ruedas": 68,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "rend_periodo": -0.30336
+  }
+ },
+ "fci": [
+  {
+   "ticker": "PRCPPEB",
+   "nombre": "Premier Renta Corto Plazo En Pesos",
+   "tipo": "plazo_fijo_pesos",
+   "rend_diario": 0.0005025,
+   "minimo": null,
+   "requiere_reglamento": true
+  }
+ ]
 }
