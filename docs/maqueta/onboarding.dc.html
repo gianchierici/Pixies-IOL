@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Copiloto: primer depósito</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B5D4B}a:hover{color:#08473A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F5F2; font-family: Inter, system-ui, sans-serif; color: #15202B; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 18px 20px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #E2E4DE; background: #FFFFFF">
+    <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: -0.2px">Copiloto</div>
+    <div style="font-size: 12px; color: #5A6470">{{paso}}</div>
+  </div>
+
+  <div style="flex: 1 1 auto; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+
+    <sc-if value="{{isInicio}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; line-height: 1.15">Tu cuenta está lista. Tu plata, todavía no.</h1>
+        <div style="background: #FFFFFF; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+          <div style="font-size: 12px; font-weight: 600; color: #A3420F; text-transform: uppercase; letter-spacing: 0.6px">Lo que te cuesta esperar</div>
+          <div style="font-size: 16px; line-height: 1.45">{{costo}}</div>
+          <div style="font-size: 12px; color: #5A6470">Fuente: INDEC</div>
+        </div>
+        <div style="font-size: 15px; line-height: 1.5; color: #2D3742">Antes de sugerirte nada, queremos saber qué te animás a tener. Te mostramos inversiones reales, con lo que rindieron y lo que llegaron a caer. Vos decidís.</div>
+        <button onClick="{{empezar}}" style="height: 52px; border: 0; border-radius: 14px; background: #0B5D4B; color: #FFFFFF; font-size: 16px; font-weight: 600">Armar mi mapa (2 minutos)</button>
+        <button onClick="{{nadaDemo}}" style="height: 44px; border: 1px solid #C9CDC5; border-radius: 14px; background: transparent; color: #2D3742; font-size: 14px">Demo: no entiendo nada</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isSwipe}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; font-size: 13px; color: #5A6470">
+          <span style="font-weight: 600; color: #15202B">{{carta.mercado}}</span>
+          <span>{{carta.escalon}}</span>
+        </div>
+        <div style="background: #FFFFFF; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 6px 20px rgba(21,32,43,0.08)">
+          <div style="font-size: 12px; color: #5A6470">{{carta.id}}</div>
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; line-height: 1.2">{{carta.titulo}}</h2>
+          <div style="font-size: 15px; line-height: 1.45">{{carta.rinde}}</div>
+          <div style="background: #FBEFE6; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+            <div style="font-size: 14px; line-height: 1.4; color: #7A300A">{{carta.peor_caida}}</div>
+            <div style="font-size: 13px; line-height: 1.4; color: #7A300A">{{carta.ejemplo}}</div>
+          </div>
+          <sc-if value="{{explicando}}" hint-placeholder-val="{{ false }}">
+            <div style="background: #E8F1EE; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5; color: #0B3D32">{{carta.explicacion}}</div>
+          </sc-if>
+          <div style="font-size: 11px; color: #5A6470">Datos reales: MCP de IOL, cierres diarios. {{asof}}</div>
+        </div>
+        <sc-if value="{{noExplicando}}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+            <button onClick="{{no}}" style="height: 54px; border: 1px solid #C9CDC5; border-radius: 14px; background: #FFFFFF; color: #15202B; font-size: 15px; font-weight: 600">No lo compraría</button>
+            <button onClick="{{si}}" style="height: 54px; border: 0; border-radius: 14px; background: #0B5D4B; color: #FFFFFF; font-size: 15px; font-weight: 600">Lo compraría</button>
+          </div>
+          <button onClick="{{explicar}}" style="height: 46px; border: 0; border-radius: 14px; background: #E3E6E0; color: #15202B; font-size: 14px; font-weight: 500">No lo entiendo</button>
+        </sc-if>
+        <sc-if value="{{explicando}}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{entendi}}" style="height: 50px; border: 0; border-radius: 14px; background: #0B5D4B; color: #FFFFFF; font-size: 15px; font-weight: 600">Ahora sí, volver a la tarjeta</button>
+          <button onClick="{{sigoSin}}" style="height: 46px; border: 1px solid #C9CDC5; border-radius: 14px; background: transparent; color: #15202B; font-size: 14px">Sigo sin entenderlo, pasar</button>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isMapa}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.15">Tu mapa, mercado por mercado</h1>
+        <sc-for list="{{lineas}}" as="l" hint-placeholder-count="6">
+          <div style="background: #FFFFFF; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+              <span style="font-weight: 600; font-size: 15px">{{l.mercado}}</span>
+              <span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: {{l.fondo}}; color: {{l.color}}">{{l.etiqueta}}</span>
+            </div>
+            <div style="font-size: 14px; line-height: 1.45; color: #2D3742">{{l.texto}}</div>
+            <sc-for list="{{l.iol}}" as="i" hint-placeholder-count="0">
+              <div style="font-size: 13px; line-height: 1.4; color: #0B3D32; padding-left: 10px">• <b>{{i.ticker}}</b> ({{i.peso}}% en la cartera de IOL): {{i.texto}}</div>
+            </sc-for>
+          </div>
+        </sc-for>
+        <sc-if value="{{nada}}" hint-placeholder-val="{{ false }}">
+          <div style="background: #FFFFFF; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+            <div style="font-size: 12px; font-weight: 600; color: #0B5D4B; text-transform: uppercase; letter-spacing: 0.6px">Lo que sugiere IOL Research</div>
+            <div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700">{{cartera.nombre}}</div>
+            <sc-for list="{{cartera.items}}" as="i" hint-placeholder-count="12">
+              <div style="display: flex; gap: 10px; font-size: 13px; line-height: 1.4; border-top: 1px solid #ECEEE9; padding-top: 8px">
+                <span style="min-width: 36px; font-weight: 700">{{i.peso}}%</span>
+                <span><b>{{i.ticker}}</b>: {{i.texto}}</span>
+              </div>
+            </sc-for>
+            <div style="font-size: 13px; color: #2D3742; line-height: 1.45">{{cartera.resumen}}</div>
+            <div style="font-size: 11px; color: #5A6470">{{cartera.fuente}}</div>
+          </div>
+        </sc-if>
+        <div style="font-size: 12px; color: #5A6470; line-height: 1.4">Es un mapa de tus preferencias. No reemplaza el test de perfil inversor de IOL, que es obligatorio.</div>
+        <button onClick="{{verPaso}}" style="height: 52px; border: 0; border-radius: 14px; background: #0B5D4B; color: #FFFFFF; font-size: 16px; font-weight: 600">Ver mi primer paso</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isPaso}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.15">Empezá chico, con algo que elegiste vos</h1>
+        <div style="background: #FFFFFF; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <div style="font-size: 12px; font-weight: 600; color: #0B5D4B; text-transform: uppercase; letter-spacing: 0.6px">Tu primer paso</div>
+          <div style="font-size: 16px; line-height: 1.5">{{pp.texto}}</div>
+          <div style="font-size: 13px; color: #2D3742">{{pp.cuando}}</div>
+        </div>
+        <div style="background: #FBEFE6; border-radius: 16px; padding: 16px; font-size: 14px; line-height: 1.45; color: #7A300A">{{costo}}</div>
+        <button onClick="{{depositar}}" style="height: 56px; border: 0; border-radius: 14px; background: #0B5D4B; color: #FFFFFF; font-size: 17px; font-weight: 700">Depositar en IOL</button>
+        <sc-if value="{{depositoTocado}}" hint-placeholder-val="{{ false }}">
+          <div style="font-size: 13px; color: #2D3742; line-height: 1.45">En la app real esto abre la pantalla de depósito de IOL. El Copiloto nunca deposita ni opera por vos.</div>
+        </sc-if>
+        <button onClick="{{reiniciar}}" style="height: 44px; border: 1px solid #C9CDC5; border-radius: 14px; background: transparent; color: #2D3742; font-size: 14px">Volver a empezar</button>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="padding: 10px 20px 14px; font-size: 11px; color: #5A6470; border-top: 1px solid #E2E4DE; background: #FFFFFF; line-height: 1.35">Información de mercado según tus preferencias. No es recomendación de inversión.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const D = {"mercados": [{"id": "pesos", "nombre": "Pesos a corto plazo", "explicacion": "Un fondo de dinero junta la plata de muchas personas y la presta a muy corto plazo: rinde un poco todos los días y la sacás cuando quieras. Un bono a tasa fija te dice hoy cuánto vas a cobrar al vencimiento.", "cartas": [{"id": "IOLCAMA", "titulo": "IOL Cash Management", "rinde": "Rindió ~1,95% por mes en pesos en los últimos 3 meses. Lo sacás cuando quieras.", "peor_caida": "Desde 31/08/2026 prácticamente nunca bajó.", "ejemplo": "Si hubieras puesto $100.000, nunca habrías visto menos.", "caida": 0.0001, "nivel": 1, "de": 2}, {"id": "T30A7", "titulo": "BONO TESORO NAC CAP V.30/04/27", "rinde": "No paga una tasa fija. En los últimos 3 meses: +6,7%.", "peor_caida": "Su peor caída desde 01/09/2026: −0,9%. Su peor día: −0,4% (24/11/2026).", "ejemplo": "Si hubieras puesto $100.000, en el peor momento habrías visto $99.095.", "caida": 0.00905, "nivel": 2, "de": 2}], "iol": [{"ticker": "IOLCAMA", "peso": 5, "texto": "Fondo de dinero en pesos de IOL. Últimos 3 meses: +6,8%; prácticamente nunca bajó."}, {"ticker": "T30A7", "peso": 5, "texto": "Bono en pesos a tasa fija (vence 04/2027). Últimos 3 meses: +6,7%; peor caída: −0,9%."}]}, {"id": "cer", "nombre": "Bonos que ajustan por inflación", "explicacion": "Un bono CER es un préstamo al Estado que se ajusta por inflación: si los precios suben 2%, tu plata también, y además te pagan una tasa extra. Si lo vendés antes de que venza, el precio puede moverse.", "cartas": [{"id": "TZXD7", "titulo": "TZXD7", "rinde": "Paga la inflación + 10,4% por año (vence el 15/12/2027).", "peor_caida": "Su peor caída desde 01/09/2026: −1,5%. Su peor día: −0,9% (20/11/2026).", "ejemplo": "Si hubieras puesto $100.000, en el peor momento habrías visto $98.510.", "caida": 0.0149, "nivel": 1, "de": 2}, {"id": "TZX28", "titulo": "TZX28", "rinde": "Paga la inflación + 11,8% por año (vence el 30/06/2028).", "peor_caida": "Su peor caída desde 01/09/2026: −1,9%. Su peor día: −1,1% (06/11/2026).", "ejemplo": "Si hubieras puesto $100.000, en el peor momento habrías visto $98.084.", "caida": 0.01916, "nivel": 2, "de": 2}], "iol": []}, {"id": "dolares", "nombre": "Dólares", "explicacion": "Podés tener dólares que rindan: en un fondo en dólares o en bonos del Estado que te devuelven dólares con intereses. Si el mercado duda de que el país pague, el precio de los bonos baja.", "cartas": [{"id": "IOLDOLD", "titulo": "IOL Dólar Ahorro Plus", "rinde": "Rindió ~0,10% por mes en dólares en los últimos 3 meses. Lo sacás cuando quieras.", "peor_caida": "Su peor caída desde 31/08/2026: −2,0%. Su peor día: −0,7% (20/11/2026).", "ejemplo": "Si hubieras puesto $100.000, en el peor momento habrías visto $98.039.", "caida": 0.01961, "nivel": 1, "de": 4}, {"id": "AO27D", "titulo": "BONO TESORO NACIONAL 6% 29/10/27 USD", "rinde": "Paga 2,6% por año en dólares si el país cumple.", "peor_caida": "Su peor caída desde 01/09/2026: −3,0%. Su peor día: −1,4% (20/11/2026).", "ejemplo": "Si hubieras puesto $100.000, en el peor momento habrías visto $96.965.", "caida": 0.03035, "nivel": 2, "de": 4}, {"id": "GD30D", "titulo": "GD30D", "rinde": "Paga 14,4% por año en dólares si el país cumple.", "peor_caida": "Su peor caída desde 01/09/2026: −15,6%. Su peor día: −4,2% (20/11/2026).", "ejemplo": "Si hubieras puesto $100.000, en el peor momento habrías visto $84.362.", "caida": 0.15638, "nivel": 3, "de": 4}, {"id": "AO29D", "titulo": "BONO TESORO NACIONAL 6% 31/10/29 USD", "rinde": "Paga 18,5% por año en dólares si el país cumple.", "peor_caida": "Su peor caída desde 01/09/2026: −23,2%. Su peor día: −5,8% (20/11/2026).", "ejemplo": "Si hubieras puesto $100.000, en el peor momento habrías visto $76.783.", "caida": 0.23217, "nivel": 4, "de": 4}], "iol": [{"ticker": "IOLDOLD", "peso": 20, "texto": "Fondo en dólares de IOL. Últimos 3 meses: +0,3%; peor caída: −2,0%."}, {"ticker": "AO27D", "peso": 15, "texto": "Bono del Tesoro en dólares (vence 10/2027). Últimos 3 meses: +0,9%; peor caída: −3,0%."}]}, {"id": "on", "nombre": "Bonos de empresas (ON)", "explicacion": "Una obligación negociable (ON) es un préstamo a una empresa (YPF, Tecpetrol...) que te paga intereses en dólares. Depende de que a la empresa le vaya bien para pagar.", "cartas": [{"id": "TTCAO", "titulo": "On Tecpetrol S.A. 7.625% V 22/01/33 Regs", "rinde": "No paga una tasa fija. En los últimos 3 meses: +3,4%.", "peor_caida": "Su peor caída desde 01/09/2026: −5,0%. Su peor día: −3,4% (02/11/2026).", "ejemplo": "Si hubieras puesto $100.000, en el peor momento habrías visto $94.961.", "caida": 0.05039, "nivel": 1, "de": 2}, {"id": "YMCXO", "titulo": "On Ypf Sociedad 8,75% Vto. 11/09/31", "rinde": "No paga una tasa fija. En los últimos 3 meses: +2,8%.", "peor_caida": "Su peor caída desde 01/09/2026: −5,9%. Su peor día: −3,1% (10/09/2026).", "ejemplo": "Si hubieras puesto $100.000, en el peor momento habrías visto $94.138.", "caida": 0.05862, "nivel": 2, "de": 2}], "iol": [{"ticker": "TTCAO", "peso": 5, "texto": "Obligación negociable de Tecpetrol. Últimos 3 meses: +3,4%; peor caída: −5,0%."}, {"ticker": "VSCRO", "peso": 5, "texto": "Obligación negociable de Vista Energy. Últimos 3 meses: +3,1%; peor caída: −5,1%."}, {"ticker": "YMCXO", "peso": 5, "texto": "Obligación negociable de YPF. Últimos 3 meses: +2,8%; peor caída: −5,9%."}]}, {"id": "cedears", "nombre": "Empresas de EE.UU. (CEDEARs)", "explicacion": "Un CEDEAR te permite comprar desde Argentina, en pesos, empresas de EE.UU. (Apple, Nvidia) o canastas de muchas empresas juntas (ETF). Sigue al precio en dólares de la empresa.", "cartas": [{"id": "SPY", "titulo": "Cedear Spdr S&P 500", "rinde": "No paga una tasa fija. En los últimos 3 meses: +2,6%.", "peor_caida": "Su peor caída desde 01/09/2026: −4,8%. Su peor día: −4,4% (05/11/2026).", "ejemplo": "Si hubieras puesto $100.000, en el peor momento habrías visto $95.194.", "caida": 0.04806, "nivel": 1, "de": 4}, {"id": "XLP", "titulo": "Cedear State Street Consumer Staples Select Sector", "rinde": "No paga una tasa fija. En los últimos 3 meses: +16,2%.", "peor_caida": "Su peor caída desde 01/09/2026: −4,9%. Su peor día: −2,1% (05/11/2026).", "ejemplo": "Si hubieras puesto $100.000, en el peor momento habrías visto $95.146.", "caida": 0.04854, "nivel": 2, "de": 4}, {"id": "QQQ", "titulo": "Cedear Invesco Qqq Trust", "rinde": "No paga una tasa fija. En los últimos 3 meses: +0,2%.", "peor_caida": "Su peor caída desde 01/09/2026: −11,1%. Su peor día: −6,2% (05/11/2026).", "ejemplo": "Si hubieras puesto $100.000, en el peor momento habrías visto $88.934.", "caida": 0.11066, "nivel": 3, "de": 4}, {"id": "NVDA", "titulo": "Cedear Nvidia Corporation", "rinde": "No paga una tasa fija. En los últimos 3 meses: −34,8%.", "peor_caida": "Su peor caída desde 01/09/2026: −42,8%. Su peor día: −10,4% (20/11/2026).", "ejemplo": "Si hubieras puesto $100.000, en el peor momento habrías visto $57.205.", "caida": 0.42795, "nivel": 4, "de": 4}], "iol": [{"ticker": "XLP", "peso": 5, "texto": "CEDEAR: empresas de consumo de EE.UU.. Últimos 3 meses: +16,2%; peor caída: −4,9%."}, {"ticker": "QQQ", "peso": 10, "texto": "CEDEAR: tecnológicas de EE.UU. (Nasdaq 100). Últimos 3 meses: +0,2%; peor caída: −11,1%."}, {"ticker": "BRKB", "peso": 5, "texto": "CEDEAR: Berkshire Hathaway. Últimos 3 meses: +23,4%; peor caída: −5,0%."}, {"ticker": "XLV", "peso": 10, "texto": "CEDEAR: empresas de salud de EE.UU.. Últimos 3 meses: +15,4%; peor caída: −6,2%."}, {"ticker": "RSP", "peso": 10, "texto": "CEDEAR: las 500 empresas grandes de EE.UU., en partes iguales. Últimos 3 meses: +7,9%; peor caída: −5,7%."}]}, {"id": "acciones_ar", "nombre": "Empresas argentinas", "explicacion": "Una acción es un pedacito de una empresa argentina. No paga una tasa: ganás si la empresa crece y el precio sube. Es lo que más se mueve.", "cartas": [{"id": "GGAL", "titulo": "GGAL", "rinde": "No paga una tasa fija. En los últimos 3 meses: −30,1%.", "peor_caida": "Su peor caída desde 01/09/2026: −36,5%. Su peor día: −6,9% (01/12/2026).", "ejemplo": "Si hubieras puesto $100.000, en el peor momento habrías visto $63.538.", "caida": 0.36462, "nivel": 1, "de": 2}, {"id": "YPFD", "titulo": "YPFD", "rinde": "No paga una tasa fija. En los últimos 3 meses: −30,3%.", "peor_caida": "Su peor caída desde 01/09/2026: −38,8%. Su peor día: −7,2% (05/11/2026).", "ejemplo": "Si hubieras puesto $100.000, en el peor momento habrías visto $61.220.", "caida": 0.3878, "nivel": 2, "de": 2}], "iol": []}], "pp": {"TZXD7": {"texto": "Tu primer paso: $10.000 en Bono CER TZXD7. En un mes serían ~$10.297 (+$297, 2,97%): le gana a la inflación (2,17% por mes).", "cuando": "Vence en 368 días; lo podés vender antes en el mercado (el precio puede moverse).", "gana": true}, "TZX28": {"texto": "Tu primer paso: $10.000 en Bono CER TZX28. En un mes serían ~$10.308 (+$308, 3,08%): le gana a la inflación (2,17% por mes).", "cuando": "Vence en 566 días; lo podés vender antes en el mercado (el precio puede moverse).", "gana": true}, "IOLCAMA": {"texto": "Tu primer paso: $10.000 en IOL Cash Management. En un mes serían ~$10.195 (+$195, 1,95%): pierde menos que dejarla quieta (la inflación fue 2,17%).", "cuando": "La sacás cuando quieras, en el día.", "gana": false}}, "costo": "Tus $500.000 quietos en el banco pierden ~$10.850 de poder de compra por mes (la inflación fue 2,17% en 2026-10).", "cartera": {"nombre": "Inversiones más estables", "resumen": "Si ponés $100.000 repartidos así, cada instrumento cae distinto: en los últimos 3 meses el promedio de sus peores caídas fue −4,5%.", "fuente": "IOL Research, \"Portafolios sugeridos Argentina - Diciembre 2026\" (02/12/2026). Precios: MCP de IOL.", "items": [{"ticker": "IOLDOLD", "peso": 20, "texto": "Fondo en dólares de IOL. Últimos 3 meses: +0,3%; peor caída: −2,0%."}, {"ticker": "AO27D", "peso": 15, "texto": "Bono del Tesoro en dólares (vence 10/2027). Últimos 3 meses: +0,9%; peor caída: −3,0%."}, {"ticker": "IOLCAMA", "peso": 5, "texto": "Fondo de dinero en pesos de IOL. Últimos 3 meses: +6,8%; prácticamente nunca bajó."}, {"ticker": "T30A7", "peso": 5, "texto": "Bono en pesos a tasa fija (vence 04/2027). Últimos 3 meses: +6,7%; peor caída: −0,9%."}, {"ticker": "TTCAO", "peso": 5, "texto": "Obligación negociable de Tecpetrol. Últimos 3 meses: +3,4%; peor caída: −5,0%."}, {"ticker": "VSCRO", "peso": 5, "texto": "Obligación negociable de Vista Energy. Últimos 3 meses: +3,1%; peor caída: −5,1%."}, {"ticker": "YMCXO", "peso": 5, "texto": "Obligación negociable de YPF. Últimos 3 meses: +2,8%; peor caída: −5,9%."}, {"ticker": "XLP", "peso": 5, "texto": "CEDEAR: empresas de consumo de EE.UU.. Últimos 3 meses: +16,2%; peor caída: −4,9%."}, {"ticker": "QQQ", "peso": 10, "texto": "CEDEAR: tecnológicas de EE.UU. (Nasdaq 100). Últimos 3 meses: +0,2%; peor caída: −11,1%."}, {"ticker": "BRKB", "peso": 5, "texto": "CEDEAR: Berkshire Hathaway. Últimos 3 meses: +23,4%; peor caída: −5,0%."}, {"ticker": "XLV", "peso": 10, "texto": "CEDEAR: empresas de salud de EE.UU.. Últimos 3 meses: +15,4%; peor caída: −6,2%."}, {"ticker": "RSP", "peso": 10, "texto": "CEDEAR: las 500 empresas grandes de EE.UU., en partes iguales. Últimos 3 meses: +7,9%; peor caída: −5,7%."}]}, "asof": "2026-12-12 14:37"};
+const pct = (x) => (x * 100).toFixed(1).replace('.', ',') + '%';
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { pantalla: 'inicio', resp: {}, explicando: false, deposito: false }; }
+  recorrer(cartas, resp) {
+    if (!cartas.length) return null;
+    let i = Math.floor((cartas.length - 1) / 2);
+    for (;;) {
+      const r = resp[cartas[i].id];
+      if (r === undefined) return cartas[i];
+      if (r === 'no_entiendo') return null;
+      if (r === 'si') { if (i + 1 >= cartas.length || resp[cartas[i + 1].id] !== undefined) return null; i += 1; }
+      else { if (i === 0 || resp[cartas[i - 1].id] !== undefined) return null; i -= 1; }
+    }
+  }
+  siguiente(resp) {
+    for (const m of D.mercados) { const c = this.recorrer(m.cartas, resp); if (c) return { c, m }; }
+    return null;
+  }
+  responder(v) {
+    const sig = this.siguiente(this.state.resp);
+    if (!sig) return;
+    const resp = { ...this.state.resp, [sig.c.id]: v };
+    this.setState({ resp, explicando: false, pantalla: this.siguiente(resp) ? 'swipe' : 'mapa' });
+  }
+  mapa(resp) {
+    return D.mercados.map((m) => {
+      const si = m.cartas.filter((c) => resp[c.id] === 'si');
+      const ne = m.cartas.some((c) => resp[c.id] === 'no_entiendo');
+      if (si.length) {
+        const tope = si.reduce((a, b) => (b.nivel > a.nivel ? b : a));
+        const caida = Math.max(...si.map((c) => c.caida));
+        return { mercado: m.nombre, estado: 'acepta', etiqueta: 'Te animás', fondo: '#E3F0EB', color: '#0B4D3E',
+          texto: caida > 0.0005 ? 'Hasta ' + tope.id + ': aceptás caídas de hasta ' + pct(caida) + '.' : 'Hasta ' + tope.id + ': preferís que no baje.', iol: [] };
+      }
+      if (ne) return { mercado: m.nombre, estado: 'no_entiende', etiqueta: 'Para aprender', fondo: '#E7EAF4', color: '#26346B', texto: m.explicacion, iol: m.iol };
+      return { mercado: m.nombre, estado: 'rechaza', etiqueta: 'Por ahora no', fondo: '#F1E7E1', color: '#7A300A', texto: 'No te interesa por ahora.', iol: [] };
+    });
+  }
+  primerPaso(resp) {
+    if (resp.TZX28 === 'si' && resp.TZXD7 !== 'si') return D.pp.TZX28;
+    if (resp.TZXD7 === 'si') return D.pp.TZXD7;
+    return D.pp.IOLCAMA;
+  }
+  renderVals() {
+    const st = this.state;
+    const sig = this.siguiente(st.resp);
+    const n = Object.keys(st.resp).length;
+    const lineas = this.mapa(st.resp);
+    const nada = lineas.every((l) => l.estado === 'no_entiende');
+    const carta = sig ? { ...sig.c, mercado: sig.m.nombre, escalon: 'Nivel ' + sig.c.nivel + ' de ' + sig.c.de,
+      explicacion: sig.m.explicacion } : {};
+    return {
+      paso: st.pantalla === 'swipe' ? 'Tarjeta ' + (n + 1) : st.pantalla === 'mapa' ? 'Tu mapa' : st.pantalla === 'paso' ? 'Primer paso' : 'Cuenta sin depósito',
+      isInicio: st.pantalla === 'inicio', isSwipe: st.pantalla === 'swipe', isMapa: st.pantalla === 'mapa', isPaso: st.pantalla === 'paso',
+      explicando: st.explicando, noExplicando: !st.explicando, depositoTocado: st.deposito,
+      costo: D.costo, asof: D.asof, carta, cartera: D.cartera, nada,
+      lineas: nada ? [] : lineas, pp: this.primerPaso(st.resp),
+      empezar: () => this.setState({ pantalla: 'swipe', resp: {}, explicando: false }),
+      nadaDemo: () => { const r = {}; D.mercados.forEach((m) => { const c = this.recorrer(m.cartas, {}); if (c) r[c.id] = 'no_entiendo'; }); this.setState({ resp: r, pantalla: 'mapa' }); },
+      si: () => this.responder('si'), no: () => this.responder('no'),
+      explicar: () => this.setState({ explicando: true }), entendi: () => this.setState({ explicando: false }),
+      sigoSin: () => this.responder('no_entiendo'),
+      verPaso: () => this.setState({ pantalla: 'paso' }), depositar: () => this.setState({ deposito: true }),
+      reiniciar: () => this.setState({ pantalla: 'inicio', resp: {}, explicando: false, deposito: false }),
+    };
+  }
+}
+</script>
+</body>
+</html>

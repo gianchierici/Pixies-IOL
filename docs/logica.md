@@ -51,3 +51,10 @@ Tasas en decimal (0.20 = 20%). Ojo: `get_caucion_rates` del MCP la devuelve en %
 - Señales por palabras: "clave" o "depositá" pueden dar falsos positivos en mensajes legítimos (suman, no deciden solos).
 - Swipe: pesos suma doble punto (plata disponible) y nunca queda en 0. Aceptar todo da 25% por tipo (≈ moderado).
 - Monto mínimo del fondo de dinero: VERIFICAR (`validate_fci_subscription` pide aceptar el reglamento primero).
+
+## Scripts y maqueta
+
+- `scripts/generar_snapshot.py`, `scripts/historial.py`, `scripts/mercados.py`: bajan del MCP y la API de IOL los datos
+  reales del snapshot (solo consultas, nunca órdenes). Necesitan el cliente de Posta (`POSTA_DIR`).
+- `docs/maqueta/onboarding.dc.html`: maqueta interactiva del flujo cliente sin depósito → swipe → mapa → primer paso,
+  con los datos reales incrustados. Versión navegable: https://claude.ai/artifact/C4vsRRzDy9zepZ3vwLWT1i
