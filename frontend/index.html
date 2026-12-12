@@ -190,6 +190,21 @@ function barrasPerfil(d){
         <div style="position:absolute;top:-4px;left:calc(${o}% - 1px);width:3px;height:20px;background:var(--primary-900);border-radius:2px" title="Sugerido: ${o}%"></div></div></div>`; }).join("")}
   </div>`;
 }
+function depositoHero(pp){
+  // cuenta conectada con saldo $0: lo primero que ve es por qué y cómo dar el primer paso
+  const inc = (pp.incentivos || []).filter(i => ["fantasma","cobro"].includes(i.id)).slice(0, 2);
+  const sinMapa = !Object.keys(st.respuestas).length;
+  return `<div class="card" style="border:2px solid var(--brand);background:var(--primary-50)">
+    <div class="row" style="justify-content:space-between"><span class="badge s-bad">Tu cuenta de IOL está en $0</span><span class="small mute">Abriste la cuenta, pero tu plata todavía no está trabajando</span></div>
+    <h1 style="margin:10px 0 6px">${esc(pp.costo_esperar.texto)}</h1>
+    <div class="grid" style="margin-top:10px">
+      <div class="card"><div class="kicker">Tu primer paso</div><p style="margin:6px 0 0"><b>${esc(pp.paso.texto)}</b></p><div class="small mute" style="margin-top:6px">${esc(pp.paso.cuando)}</div></div>
+      ${inc.map(i => `<div class="card"><div class="kicker">${esc(i.titulo)}</div><p style="margin:6px 0 0">${esc(i.texto)}</p></div>`).join("")}
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="dh"><i class="fa-solid fa-piggy-bank"></i> Quiero depositar</button>
+      ${sinMapa ? `<button class="btn sec" id="dm">Primero, armar mi mapa (2 minutos)</button>` : ""}</div>
+    <div class="small mute" style="margin-top:8px">${esc(pp.aviso)}</div></div>`;
+}
 function noticiasHTML(n){
   if(!n || !n.disponible) return `<div class="card mute">${esc(n?.texto || "No pudimos traer las noticias de IOL Research.")}</div>`;
   const NIV = {directo:["s-bad","Te toca directo"], tu_cartera:["s-warn","En tu cartera"], tu_perfil:["s-info","En tu perfil"], no_aplica:["",""], contexto:["",""]};
@@ -223,7 +238,9 @@ const VIEWS = {
       api(`/api/inicio?perfil=${st.perfil}&origen=${st.origen}`),
       st.salud?.conectada ? api("/api/cuenta").catch(() => null) : null,
       api(`/api/noticias?perfil=${st.perfil}&origen=${st.origen}`).catch(e => ({disponible:false, texto:e.message}))]);
+    const pp = cta?.sin_deposito ? await api("/api/primer-paso", {respuestas: st.respuestas, ahorro: st.ahorro, dias: st.dias}).catch(() => null) : null;
     $("#main").innerHTML = `
+      ${pp ? depositoHero(pp) : ""}
       <div class="row" style="justify-content:space-between"><h1>Tu día, según tu perfil ${esc(PERFIL_INFO[st.perfil]?.t||"")}</h1><div id="pf">${chips(PERFILES, st.perfil)}</div></div>
       <div class="small mute">Elegí el perfil que te dio <a href="https://iol.invertironline.com/User/MiPerfilCliente?evaluarPerfilInversor=True" target="_blank" rel="noopener">el test oficial de IOL</a>. Datos de: <b>${esc(d.origen)}</b> (${pesos(d.total)}).
         ${st.salud?.conectada ? `<a href="#" id="og">${st.origen==="cuenta" ? "Ver con una cartera de ejemplo" : "Ver con mi cuenta"}</a>` : `<a href="/auth/iol">Conectá tu cuenta de IOL</a> para ver tu cartera real.`}</div>
@@ -251,6 +268,8 @@ const VIEWS = {
     bindChips("#pf", v => { elegirPerfil(v); ir("inicio"); });
     if($("#og")) $("#og").onclick = e => { e.preventDefault(); st.origen = st.origen==="cuenta" ? "ejemplo" : "cuenta"; ir("inicio"); };
     if($("#pp")) $("#pp").onclick = e => { e.preventDefault(); ir("deposito"); };
+    if($("#dh")) $("#dh").onclick = () => ir("deposito");
+    if($("#dm")) $("#dm").onclick = () => ir("mapa");
   },
 
   async explorar(){
