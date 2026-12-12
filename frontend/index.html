@@ -111,8 +111,10 @@ const VISTAS = [
 const st = {vista:"inicio", perfil:"moderado", riesgoso:false, respuestas:{}, explicando:null,
             seg:{perfil:"conservador", caso:"tecnologia", semanas:4}, salud:null, origen:"cuenta", sim:{meses:6, monto:1000000}, ahorro:500000, dias:15, eleccion:null};
 try{ Object.assign(st.respuestas, JSON.parse(localStorage.getItem("respuestas")||"{}")) }catch(e){}
-try{ const p = localStorage.getItem("perfil"); if(p){ st.perfil = p; } else { st.vista = "perfil"; } }catch(e){ st.vista = "perfil"; }
-const elegirPerfil = p => { st.perfil = p; try{ localStorage.setItem("perfil", p) }catch(e){} perfilBadge(); };
+// El perfil dura lo que la pestaña (sessionStorage): cada vez que se abre la app, lo primero es preguntarlo.
+// Sobrevive al ida y vuelta del login de IOL porque vuelve a la misma pestaña.
+try{ localStorage.removeItem("perfil"); const p = sessionStorage.getItem("perfil"); if(p){ st.perfil = p; } else { st.vista = "perfil"; } }catch(e){ st.vista = "perfil"; }
+const elegirPerfil = p => { st.perfil = p; try{ sessionStorage.setItem("perfil", p) }catch(e){} perfilBadge(); };
 const TIPO_NOMBRE = {pesos:"Pesos (caución y fondos)", cer:"Bonos que ajustan por inflación", usd:"Dólares y bonos en dólares", acciones:"Acciones y CEDEARs"};
 const PERFIL_INFO = {
   conservador:{t:"Conservador", d:"Priorizás no perder. Aceptás ganar menos a cambio de que tu plata no se mueva mucho.", obj:"50% pesos · 25% CER · 25% dólares · 0% acciones"},
@@ -209,7 +211,7 @@ const VIEWS = {
     $("#main").innerHTML = `
       <h1>¿Cuál es tu perfil inversor?</h1>
       <div class="mute">Es el que te dio <a href="https://iol.invertironline.com/User/MiPerfilCliente?evaluarPerfilInversor=True" target="_blank" rel="noopener">el test oficial de IOL</a>. Todo lo que ves en la app cambia según tu perfil: qué te mostramos, qué noticias te importan y qué opciones te sugerimos.</div>
-      <div class="grid">${Object.entries(PERFIL_INFO).map(([k,v]) => `<button class="opt ${k===st.perfil && localStorage.getItem("perfil") ? "on":""}" data-p="${k}">
+      <div class="grid">${Object.entries(PERFIL_INFO).map(([k,v]) => `<button class="opt ${k===st.perfil && sessionStorage.getItem("perfil") ? "on":""}" data-p="${k}">
           <h2>${v.t}</h2><p style="margin:8px 0">${v.d}</p><div class="small mute">Cartera sugerida: ${v.obj}</div></button>`).join("")}</div>
       <div class="card s-info"><b>¿No sabés tu perfil, o sentís que no te representa?</b> Podés ser conservador en pesos y animarte con CEDEARs.
         <a href="#" id="am">Armá tu mapa a medida</a> respondiendo con inversiones reales.</div>`;
