@@ -357,7 +357,7 @@
   "ipc": "EJEMPLO (foto de referencia del prompt, 12/12 14:07): reemplazar por INDEC vía datos.gob.ar (tarea A)",
   "bcra": "EJEMPLO (foto de referencia del prompt): reemplazar por API BCRA v4 (tarea A)",
   "historial": "MCP get_price_history (cierres diarios 01/09-11/12/2026)",
-  "fci": "MCP get_fci_funds + get_price_history (cuotaparte); mínimo: VERIFICAR (validate_fci_subscription pide aceptar el reglamento)"
+  "fci": "MCP get_fci_funds + get_price_history (cuotaparte); mínimo: VERIFICAR"
  },
  "historial": {
   "PRCPPEB": {
@@ -428,7 +428,8 @@
    "ruedas": 68,
    "desde": "2026-09-01",
    "hasta": "2026-12-11",
-   "rend_periodo": -0.30135
+   "rend_periodo": -0.30135,
+   "ultimo": null
   },
   "YPFD": {
    "peor_dia": -0.07214,
@@ -439,16 +440,204 @@
    "desde": "2026-09-01",
    "hasta": "2026-12-11",
    "rend_periodo": -0.30336
+  },
+  "IOLDOLD": {
+   "peor_dia": -0.00686,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.01961,
+   "rend_periodo": 0.0033,
+   "desde": "2026-08-31",
+   "hasta": "2026-12-11",
+   "ultimo": 1.095651
+  },
+  "IOLCAMA": {
+   "peor_dia": -0.0001,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.0001,
+   "rend_periodo": 0.06788,
+   "desde": "2026-08-31",
+   "hasta": "2026-12-11",
+   "ultimo": 12.830271
+  },
+  "AO27D": {
+   "peor_dia": -0.01415,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.03035,
+   "rend_periodo": 0.00929,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 103.2
+  },
+  "AO29D": {
+   "peor_dia": -0.05781,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.23217,
+   "rend_periodo": -0.16799,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 75.33
+  },
+  "T30A7": {
+   "peor_dia": -0.00372,
+   "fecha_peor_dia": "2026-11-24",
+   "peor_caida_periodo": -0.00905,
+   "rend_periodo": 0.06722,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 141.993
+  },
+  "YMCXO": {
+   "peor_dia": -0.03122,
+   "fecha_peor_dia": "2026-09-10",
+   "peor_caida_periodo": -0.05862,
+   "rend_periodo": 0.02801,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 180200.0
+  },
+  "TTCAO": {
+   "peor_dia": -0.03379,
+   "fecha_peor_dia": "2026-11-02",
+   "peor_caida_periodo": -0.05039,
+   "rend_periodo": 0.03414,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 171150.0
+  },
+  "VSCRO": {
+   "peor_dia": -0.02753,
+   "fecha_peor_dia": "2026-11-25",
+   "peor_caida_periodo": -0.05058,
+   "rend_periodo": 0.03074,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 174050.0
+  },
+  "QQQ": {
+   "peor_dia": -0.06202,
+   "fecha_peor_dia": "2026-11-05",
+   "peor_caida_periodo": -0.11066,
+   "rend_periodo": 0.00222,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 56450.0
+  },
+  "XLV": {
+   "peor_dia": -0.03282,
+   "fecha_peor_dia": "2026-11-27",
+   "peor_caida_periodo": -0.06218,
+   "rend_periodo": 0.15389,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 10910.0
+  },
+  "RSP": {
+   "peor_dia": -0.0568,
+   "fecha_peor_dia": "2026-11-05",
+   "peor_caida_periodo": -0.0568,
+   "rend_periodo": 0.07872,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 12470.0
+  },
+  "XLP": {
+   "peor_dia": -0.02123,
+   "fecha_peor_dia": "2026-11-05",
+   "peor_caida_periodo": -0.04854,
+   "rend_periodo": 0.16243,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 9840.0
+  },
+  "BRKB": {
+   "peor_dia": -0.02434,
+   "fecha_peor_dia": "2026-09-17",
+   "peor_caida_periodo": -0.04958,
+   "rend_periodo": 0.23432,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 44880.0
+  },
+  "NVDA": {
+   "peor_dia": -0.10432,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.42795,
+   "rend_periodo": -0.34768,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 9400.0
+  },
+  "GOOGL": {
+   "peor_dia": -0.1349,
+   "fecha_peor_dia": "2026-10-29",
+   "peor_caida_periodo": -0.19098,
+   "rend_periodo": -0.11238,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 8175.0
+  },
+  "SPY": {
+   "peor_dia": -0.04419,
+   "fecha_peor_dia": "2026-11-05",
+   "peor_caida_periodo": -0.04806,
+   "rend_periodo": 0.02622,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 20740.0
+  },
+  "AAPL": {
+   "peor_dia": -0.02847,
+   "fecha_peor_dia": "2026-09-29",
+   "peor_caida_periodo": -0.06683,
+   "rend_periodo": 0.15545,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 29880.0
   }
  },
  "fci": [
   {
+   "ticker": "IOLCAMA",
+   "nombre": "IOL Cash Management",
+   "tipo": "plazo_fijo_pesos",
+   "moneda": "ARS",
+   "rend_diario": 0.0006441,
+   "minimo": null
+  },
+  {
    "ticker": "PRCPPEB",
    "nombre": "Premier Renta Corto Plazo En Pesos",
    "tipo": "plazo_fijo_pesos",
+   "moneda": "ARS",
    "rend_diario": 0.0005025,
-   "minimo": null,
-   "requiere_reglamento": true
+   "minimo": null
+  },
+  {
+   "ticker": "IOLDOLD",
+   "nombre": "IOL Dólar Ahorro Plus",
+   "tipo": "renta_fija_dolares",
+   "moneda": "USD",
+   "rend_diario": 3.23e-05,
+   "minimo": null
   }
- ]
+ ],
+ "descripciones": {
+  "IOLDOLD": "IOL Dólar Ahorro Plus",
+  "IOLCAMA": "IOL Cash Management",
+  "AO27D": "BONO TESORO NACIONAL 6% 29/10/27 USD",
+  "AO29D": "BONO TESORO NACIONAL 6% 31/10/29 USD",
+  "T30A7": "BONO TESORO NAC CAP V.30/04/27",
+  "YMCXO": "On Ypf Sociedad 8,75% Vto. 11/09/31",
+  "TTCAO": "On Tecpetrol S.A. 7.625% V 22/01/33 Regs",
+  "VSCRO": "On Vista Energy Cl.26 Vto. 10/10/31 U$S",
+  "QQQ": "Cedear Invesco Qqq Trust",
+  "XLV": "Cedear State Street Health Care Select Sector Spdr",
+  "RSP": "CEDEAR INVESCO S&P 500 EQUAL WEIGHT ETF",
+  "XLP": "Cedear State Street Consumer Staples Select Sector",
+  "BRKB": "Cedear Berkshire Hathaway Inc.",
+  "NVDA": "Cedear Nvidia Corporation",
+  "GOOGL": "Cedear Alphabet Inc. Cl. A",
+  "SPY": "Cedear Spdr S&P 500",
+  "AAPL": "Cedear Apple Inc."
+ }
 }

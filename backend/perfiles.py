@@ -59,6 +59,7 @@ class PerfilGranular:
     no_entiende: list[str] = field(default_factory=list)
     cercano: str = "moderado"
     aceptados: list[str] = field(default_factory=list)   # tickers que marcó "Lo compraría"
+    por_mercado: dict[str, dict] = field(default_factory=dict)  # detalle del swipe por mercado
 
     @property
     def nombre(self) -> str:

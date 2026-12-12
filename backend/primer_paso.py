@@ -30,8 +30,10 @@ def costo_de_esperar(monto: float, snap: dict) -> dict:
             "fuente": snap.get("fuentes", {}).get("ipc", "INDEC")}
 
 
-def _fci(snap: dict, monto: float) -> dict | None:
-    f = next(iter(snap.get("fci", [])), None)
+def _fci(snap: dict, monto: float, ticker: str | None = None) -> dict | None:
+    """Fondo de dinero en pesos (el elegido, o el primero de la lista)."""
+    pesos_ = [f for f in snap.get("fci", []) if f.get("moneda", "ARS") == "ARS"]
+    f = next((f for f in pesos_ if f["ticker"] == ticker), None) or next(iter(pesos_), None)
     if not f:
         return None
     mensual = (1 + f["rend_diario"]) ** DIAS_MES - 1
@@ -74,7 +76,8 @@ def elegir(perfil: PerfilGranular, snap: dict, monto: float) -> dict:
         if tipo in perfil.no_entiende or perfil.objetivo.get(tipo, 0) <= 0:
             continue
         o = {"cer": lambda: _cer(snap, monto, perfil),
-             "pesos": lambda: _fci(snap, monto) if any(f["ticker"] in perfil.aceptados for f in snap.get("fci", [])) else None,
+             "pesos": lambda: next((_fci(snap, monto, f["ticker"]) for f in snap.get("fci", [])
+                                    if f["ticker"] in perfil.aceptados and f.get("moneda", "ARS") == "ARS"), None),
              "usd": lambda: _usd(snap, monto, perfil)}[tipo]()
         if o:
             return o
