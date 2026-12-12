@@ -239,6 +239,183 @@ def post_seguimiento(body: SeguimientoReal):
     return r
 
 
+class Tenencia(BaseModel):
+    ticker: str = Field(..., pattern=r"^[A-Za-z0-9]{2,12}$")
+    monto: float = Field(..., gt=0, le=1e12)
+
+
+class MisInversiones(BaseModel):
+    posiciones: list[Tenencia] | None = Field(None, max_length=12,
+                                              description="Vacío: tu cuenta real. Con datos: una cartera de prueba.")
+
+
+@app.post("/api/mis-inversiones")
+def post_mis_inversiones(body: MisInversiones):
+    """Qué pasa con cada cosa que tenés y cuánto le pega a tu cartera (tarjetas + escenarios)."""
+    from . import mis_inversiones
+    s = snap()
+    cli = iol_mcp.cliente() if iol_mcp.conectado() else None
+    if body.posiciones:
+        pos = [{"ticker": p.ticker.upper(), "valor": p.monto} for p in body.posiciones]
+        extra = mis_inversiones.enriquecer([p["ticker"] for p in pos], s, cli)
+        return mis_inversiones.analizar(pos, 0, 0, s, extra, origen="cartera de prueba")
+    if not cli:
+        return JSONResponse(status_code=409, content={"detail": "Conectá tu cuenta de IOL o armá una cartera de prueba."})
+    c = cuenta.resumen(s)
+    pos = [{"ticker": p["ticker"], "valor": p["valor"]} for p in c["posiciones"]]
+    saldo_ars = min(c["saldo"], c.get("saldo_ars", c["saldo"]))
+    extra = mis_inversiones.enriquecer([p["ticker"] for p in pos], s, cli)
+    return mis_inversiones.analizar(pos, saldo_ars, max(0.0, c["saldo"] - saldo_ars), s, extra)
+
+
+@app.get("/api/plan")
+def get_plan(perfil: Perfil = "moderado"):
+    """Si seguís las recomendaciones de la web con el saldo REAL de tu cuenta (leído por el MCP), ¿cuánto ganarías?
+    Usa la simulación oficial de IOL para los bonos. No envía órdenes."""
+    from . import plan as plan_mod
+    if not iol_mcp.conectado():
+        return JSONResponse(status_code=409, content={"detail": "Conectá tu cuenta de IOL: el plan usa tu saldo real."})
+    s = snap()
+    c = cuenta.resumen(s)
+    saldo_ars = min(c["saldo"], c.get("saldo_ars", c["saldo"]))
+    saldo_usd = max(0.0, c["saldo"] - saldo_ars) / s["mep"]
+    if saldo_ars + saldo_usd <= 0:
+        return JSONResponse(status_code=409, content={"detail": "Tu cuenta no tiene saldo para simular."})
+    p = plan_mod.armar(perfil, saldo_ars, saldo_usd, s, iol_mcp.cliente())
+    r = plan_mod.para_web(p, plan_mod.proyectar(p, s))
+    r["origen"] = "saldo de tu cuenta de IOL (MCP get_portfolio)"
+    r["tiene_inversiones"] = bool(c["posiciones"])
+    return r
+
+
+# ---------- prueba real con la plata ficticia (las órdenes las confirma la persona en IOL) ----------
+
+def _modo() -> str:
+    c = iol_mcp.cliente()
+    c.olvidar("get_access_mode")
+    m = c.llamar("get_access_mode")
+    return m if isinstance(m, str) else (m.get("mode") or m.get("access_mode") or str(m))
+
+
+def _registro_o_409():
+    from . import ejecucion
+    if not iol_mcp.conectado():
+        return None, JSONResponse(status_code=409, content={"detail": "Conectá tu cuenta de IOL."})
+    return ejecucion.cargar(), None
+
+
+@app.get("/api/ejecucion")
+def get_ejecucion():
+    from . import ejecucion
+    reg, err = _registro_o_409()
+    if err:
+        return err
+    s = snap()
+    if reg:
+        return {"modo": _modo(), "registro": ejecucion.para_web(reg), "propuesta": None}
+    c = cuenta.resumen(s)
+    saldo_ars = min(c["saldo"], c.get("saldo_ars", c["saldo"]))
+    saldo_usd = max(0.0, c["saldo"] - saldo_ars) / s["mep"]
+    return {"modo": _modo(), "registro": None,
+            "propuesta": ejecucion.para_web(ejecucion.armar(saldo_ars, saldo_usd, s))}
+
+
+@app.post("/api/ejecucion/crear")
+def post_ejecucion_crear():
+    """Fija el plan de las 3 carteras con el saldo de ahora (no envía nada)."""
+    from . import ejecucion
+    reg, err = _registro_o_409()
+    if err:
+        return err
+    if reg:
+        return JSONResponse(status_code=409, content={"detail": "Ya hay una prueba en curso. Reiniciala para armar otra."})
+    s = snap()
+    c = cuenta.resumen(s)
+    saldo_ars = min(c["saldo"], c.get("saldo_ars", c["saldo"]))
+    saldo_usd = max(0.0, c["saldo"] - saldo_ars) / s["mep"]
+    reg = ejecucion.armar(saldo_ars, saldo_usd, s)
+    ejecucion.guardar(reg)
+    return ejecucion.para_web(reg)
+
+
+class ValidarCartera(BaseModel):
+    cartera: Perfil | None = None
+
+
+@app.post("/api/ejecucion/validar")
+def post_ejecucion_validar(body: ValidarCartera):
+    """La persona apretó 'Ejecutar': se valida cada orden pendiente con el MCP. En modo 'confirmar operaciones'
+    IOL devuelve un link por orden y la persona confirma en IOL. La app nunca ejecuta."""
+    from . import ejecucion
+    reg, err = _registro_o_409()
+    if err:
+        return err
+    if not reg:
+        return JSONResponse(status_code=409, content={"detail": "Primero armá el plan."})
+    modo = _modo()
+    if "read" in modo.lower():
+        return JSONResponse(status_code=409, content={"detail": "Tu conexión está en solo lectura: cambiá el modo a "
+                                                                "'confirmar operaciones' para recibir los links."})
+    hechas = ejecucion.validar(reg, iol_mcp.cliente(), body.cartera)
+    ejecucion.guardar(reg)
+    return {"modo": modo, "validadas": hechas, "registro": ejecucion.para_web(reg)}
+
+
+class Confirmada(BaseModel):
+    id: str
+
+
+@app.post("/api/ejecucion/confirmada")
+def post_ejecucion_confirmada(body: Confirmada):
+    from . import ejecucion
+    reg, err = _registro_o_409()
+    if err:
+        return err
+    if not reg or not ejecucion.marcar_confirmada(reg, body.id, snap()):
+        return JSONResponse(status_code=404, content={"detail": "No encontré esa orden (o ya estaba confirmada)."})
+    ejecucion.guardar(reg)
+    return ejecucion.para_web(reg)
+
+
+@app.get("/api/ejecucion/resultados")
+def get_ejecucion_resultados():
+    from . import ejecucion
+    reg, err = _registro_o_409()
+    if err:
+        return err
+    if not reg:
+        return JSONResponse(status_code=409, content={"detail": "Todavía no hay una prueba en curso."})
+    _invalidar()                                       # precios frescos (respetando la caché de cada herramienta)
+    s = snap()
+    r = ejecucion.resultados(reg, s)
+    c = cuenta.resumen(s)
+    r["cuenta"] = {"total": c["total"], "saldo": c["saldo"], "invertido": c["invertido"],
+                   "posiciones": c["posiciones"]}
+    return r
+
+
+@app.post("/api/ejecucion/reiniciar")
+def post_ejecucion_reiniciar():
+    from . import ejecucion
+    try:
+        os.remove(ejecucion.ARCHIVO)
+    except FileNotFoundError:
+        pass
+    return {"ok": True}
+
+
+@app.get("/api/modo/link")
+def get_modo_link():
+    """Link de IOL para cambiar el modo de acceso de ESTA conexión (lo cambia la persona en IOL)."""
+    if not iol_mcp.conectado():
+        return JSONResponse(status_code=409, content={"detail": "Conectá tu cuenta de IOL."})
+    r = iol_mcp.cliente().validar("update_access_mode", {})
+    url = next((v for v in (r.values() if isinstance(r, dict) else []) if isinstance(v, str) and v.startswith("http")), None)
+    if not url:
+        return JSONResponse(status_code=502, content={"detail": f"IOL no devolvió un link: {str(r)[:200]}"})
+    return {"url": url, "modo": _modo()}
+
+
 @app.get("/api/simulacion")
 def get_simulacion(perfil: Perfil = "moderado", meses: int = 6, monto: float = 1_000_000):
     """¿Qué habría pasado si hace `meses` meses seguías las recomendaciones de la API? (datos del MCP, sin mirar

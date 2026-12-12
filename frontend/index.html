@@ -105,11 +105,11 @@ footer{font-size:13px;color:var(--mute);text-align:center;padding:16px 24px}
 </div>
 <script>
 const VISTAS = [
-  ["inicio","Inicio","fa-house"],["explorar","Explorar","fa-compass"],["mapa","Mi mapa","fa-layer-group"],
-  ["deposito","Primer depósito","fa-piggy-bank"],["seguimiento","Seguimiento","fa-chart-line"],["simulacion","Simulación","fa-flask"],["verificar","¿Es estafa?","fa-shield-halved"]
+  ["inicio","Inicio","fa-house"],["mias","Mis inversiones","fa-briefcase"],["explorar","Explorar","fa-compass"],["mapa","Mi mapa","fa-layer-group"],
+  ["deposito","Primer depósito","fa-piggy-bank"],["seguimiento","Seguimiento","fa-chart-line"],["simulacion","Simulación","fa-flask"],["prueba","Prueba real","fa-play"],["verificar","¿Es estafa?","fa-shield-halved"]
 ];
 const st = {vista:"inicio", perfil:"moderado", riesgoso:false, respuestas:{}, explicando:null,
-            seg:{perfil:"conservador", caso:"tecnologia", semanas:4}, salud:null, origen:"cuenta", sim:{meses:6, monto:1000000}, ahorro:500000, dias:15, eleccion:null};
+            seg:{perfil:"conservador", caso:"tecnologia", semanas:4}, salud:null, origen:"cuenta", horizonte:12, prueba:[], usarPrueba:false, sim:{meses:6, monto:1000000}, ahorro:500000, dias:15, eleccion:null};
 try{ Object.assign(st.respuestas, JSON.parse(localStorage.getItem("respuestas")||"{}")) }catch(e){}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -119,6 +119,11 @@ const guardar = () => { try{ localStorage.setItem("respuestas", JSON.stringify(s
 
 async function api(path, body){
   const r = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  if(r.status === 401 && !api.avisado){          // IOL cerró la sesión: pedir reconectar
+    api.avisado = true;
+    st.salud = {...(st.salud || {}), conectada: false};
+    if(typeof conexion === "function") conexion();
+  }
   if(!r.ok) throw new Error((await r.json().catch(()=>({}))).detail || r.statusText);
   return r.json();
 }
@@ -152,6 +157,49 @@ function grafico(fechas, lineas){
     ${lineas.map(l => `<polyline fill="none" stroke="${l.color}" stroke-width="${l.ancho}" ${l.guion?'stroke-dasharray="5 4"':""} points="${l.serie.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}"><title>${esc(l.nombre)}</title></polyline>`).join("")}
   </svg>
   <div class="row small" style="margin-top:6px">${lineas.map(l => `<span class="row" style="gap:6px"><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="${l.color}" stroke-width="${Math.max(2,l.ancho)}" ${l.guion?'stroke-dasharray="5 4"':""}/></svg>${esc(l.nombre)} <b>${String(Math.round((l.serie.at(-1)-100)*10)/10).replace(".",",")}%</b></span>`).join("")}</div>`;
+}
+async function verPlan(){
+  let d;
+  try{ d = await api(`/api/plan?perfil=${st.perfil}`); }
+  catch(e){ $("#plan").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  const h = d.horizontes.find(x => x.meses === st.horizonte) || d.horizontes.at(-1);
+  const ps = x => `${x>=0?"+":"−"}${pesos(Math.abs(x))}`;
+  const filas = [
+    ["Siguiendo el plan", h.base.ganancia, h.base.real, "var(--primary-500)"],
+    ["Si sale mal", h.si_sale_mal.ganancia, h.si_sale_mal.real, "var(--bad)"],
+    ["Todo en caución", h.todo_caucion.ganancia, h.todo_caucion.real, "var(--info)"],
+    ["Dejarla quieta", h.quieta.ganancia, h.quieta.real, "var(--grey-500)"],
+  ];
+  const max = Math.max(1, ...filas.map(f => Math.abs(f[2])));
+  const usd = l => l.moneda === "USD" ? ` <span class="small mute">(US$${Math.round(l.monto_usd).toLocaleString("es-AR")})</span>` : "";
+  $("#plan").innerHTML = `
+    <div class="card sec ok" style="border-left-color:var(--primary-500)">
+      <div class="kicker">Con la plata de tu cuenta de IOL: ${pesos(d.saldo_ars)} y US$${Math.round(d.saldo_usd).toLocaleString("es-AR")} (MEP ${pesos(d.mep)}) · total ${pesos(d.total)}</div>
+      <h2 style="margin:6px 0">${esc(d.resumen)}</h2>
+      <div class="row" style="margin-top:8px">${[1,3,6,12].map(m => `<button class="chip ${m===h.meses?"on":""}" data-h="${m}">${m} ${m===1?"mes":"meses"}</button>`).join("")}</div>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="kicker">Ganancia en ${h.meses} ${h.meses===1?"mes":"meses"} (en pesos)</div><div class="big">${ps(h.base.ganancia)}</div><div class="small mute">${pct(h.base.pct)} sobre ${pesos(d.total)}</div></div>
+      <div class="card"><div class="kicker">Más que dejarla quieta</div><div class="big" style="color:var(--ok)">${ps(h.vs_quieta)}</div><div class="small mute">de poder de compra (inflación ${pct(h.inflacion)})</div></div>
+      <div class="card"><div class="kicker">Si sale mal</div><div class="big" style="color:${h.si_sale_mal.ganancia>=0?"var(--ok)":"var(--bad)"}">${ps(h.si_sale_mal.ganancia)}</div><div class="small mute">riesgo país +2, tasas +1, acciones con su peor caída</div></div>
+    </div>
+    <div class="card"><h3>Comparado, después de la inflación (en pesos de hoy)</h3>
+      ${filas.map(([n, g, r, c]) => `<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>${n} <span class="small mute">(${ps(g)} nominal)</span></span><b style="color:${r>=0?"var(--ok)":"var(--bad)"}">${ps(r)}</b></div>
+        <div class="bar" style="margin-top:4px"><span style="width:${Math.abs(r)/max*100}%;background:${c}"></span></div></div>`).join("")}
+      <div class="small mute">Con inflación de ${pct(h.inflacion)} en ${h.meses} ${h.meses===1?"mes":"meses"}, casi todo pierde poder de compra: lo que importa es perder lo menos posible.</div>
+    </div>
+    <div class="card"><h3>El plan ${esc(d.perfil)} con tu plata</h3><div class="small mute">${esc(d.cambio.texto)}</div>
+      <table style="margin-top:8px"><tr><th>Qué</th><th>% · monto</th><th>Ganarías en ${h.meses}m</th><th>Según la simulación de IOL</th></tr>
+      ${d.lineas.map(l => { const g = h.por_linea.find(x => x.ticker === l.ticker)?.ganancia ?? 0; const i = l.iol; return `<tr>
+        <td><b>${esc(l.ticker)}</b><div class="small mute">${esc(l.que_es)}</div></td>
+        <td>${String(l.peso).replace(".",",")}% · ${pesos(l.monto)}${usd(l)}</td>
+        <td><b style="color:${g>=0?"var(--ok)":"var(--mute)"}">${l.tipo==="acciones"?"—":ps(g)}</b>${l.tipo==="acciones"?`<div class="small mute">sin proyección (precio libre)</div>`:""}</td>
+        <td class="small">${i ? `${Math.round(i.nominales).toLocaleString("es-AR")} nominales · TIR ${pct(i.tir)}<br>Cobrás ${i.moneda_pago==="USD"?"US$":"$"}${Math.round(i.total_a_cobrar).toLocaleString("es-AR")} hasta el ${fecha(i.vencimiento)}${i.proximo_pago?.fecha?`<br>Próximo pago ${fecha(i.proximo_pago.fecha)}: ${i.moneda_pago==="USD"?"US$":"$"}${Math.round(i.proximo_pago.monto).toLocaleString("es-AR")}`:""}` : `<span class="mute">${esc(l.cuando)}</span>`}</td></tr>`; }).join("")}
+      </table><div class="fuente" style="margin-top:6px">Bonos: MCP simulate_fixed_income_by_amount (simulación de IOL, no crea órdenes). Saldo: ${esc(d.origen)}.</div></div>
+    <details class="card"><summary>Supuestos</summary><ul>${d.supuestos.map(x=>`<li class="small">${esc(x)}</li>`).join("")}</ul></details>
+    <div class="small mute">${esc(d.aviso)}</div>`;
+  document.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { st.horizonte = +b.dataset.h; verPlan(); });
+  if(!st.sim.montoTocado){ st.sim.monto = Math.round(d.total); if($("#smo")) $("#smo").value = st.sim.monto; }
 }
 function nav(){
   $("#nav").innerHTML = `<div class="marca">CI</div>` + VISTAS.map(([v,t,ic]) => `<button class="${v===st.vista?"on":""}" data-v="${v}"><i class="fa-solid ${ic}"></i>${t}</button>`).join("");
@@ -335,10 +383,66 @@ const VIEWS = {
     document.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { st.eleccion = b.dataset.o; document.querySelectorAll("[data-o]").forEach(x => x.classList.toggle("on", x === b)); });
   },
 
+  async mias(){
+    const SUGERIDOS = ["GGAL","YPFD","GD30","AL30","TZXD7","TZX28","SPY","NVDA","IOLCAMA"];
+    const conectada = st.salud?.conectada;
+    const usarPrueba = st.usarPrueba || !conectada;
+    $("#main").innerHTML = `
+      <div class="row" style="justify-content:space-between"><h1>Mis inversiones</h1>
+        ${conectada ? chips([["cuenta","Mi cuenta de IOL"],["prueba","Cartera de prueba"]], usarPrueba?"prueba":"cuenta") : ""}</div>
+      <div class="small mute">Qué está pasando con cada cosa que tenés y cuánto le pega a tu cartera, en pesos.</div>
+      <div id="armar"></div><div id="mres"><div class="card mute"><i class="fa-solid fa-spinner fa-spin"></i> Consultando el MCP de IOL…</div></div>`;
+    document.querySelectorAll("#main > .row .chip").forEach(b => b.onclick = () => { st.usarPrueba = b.dataset.v === "prueba"; ir("mias"); });
+    if(usarPrueba){
+      $("#armar").innerHTML = `<div class="card"><h3>Armá una cartera de prueba</h3>
+        <div class="small mute">Agregá lo que tenés (o lo que pensás comprar) para ver cómo le afectaría lo que pasa en el mercado.</div>
+        <div class="row" style="margin-top:10px;align-items:flex-end">
+          <label style="flex:1;min-width:120px">Ticker<input id="tk" list="tks" placeholder="GGAL" style="width:100%;border:1px solid var(--disabled);border-radius:8px;padding:10px 12px"><datalist id="tks">${SUGERIDOS.map(t=>`<option value="${t}">`).join("")}</datalist></label>
+          <label style="flex:1;min-width:120px">Monto en pesos<input type="number" id="mo" value="500000" min="1000" step="50000"></label>
+          <button class="btn" id="add"><i class="fa-solid fa-plus"></i> Agregar</button></div>
+        <div class="row" style="margin-top:10px">${SUGERIDOS.map(t=>`<button class="chip" data-t="${t}">+ ${t}</button>`).join("")}</div>
+        ${st.prueba.length ? `<table style="margin-top:10px"><tr><th>Ticker</th><th>Monto</th><th></th></tr>${st.prueba.map((p,i)=>`<tr><td><b>${esc(p.ticker)}</b></td><td>${pesos(p.monto)}</td><td><button class="chip" data-x="${i}">Quitar</button></td></tr>`).join("")}</table>` : ""}
+      </div>`;
+      const agregar = (t, m) => { t = (t||"").trim().toUpperCase(); if(!/^[A-Z0-9]{2,12}$/.test(t) || !(m>0)) return; const e = st.prueba.find(p=>p.ticker===t); if(e) e.monto += m; else if(st.prueba.length < 12) st.prueba.push({ticker:t, monto:m}); ir("mias"); };
+      $("#add").onclick = () => agregar($("#tk").value, +$("#mo").value);
+      document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => agregar(b.dataset.t, +$("#mo").value || 500000));
+      document.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { st.prueba.splice(+b.dataset.x, 1); ir("mias"); });
+      if(!st.prueba.length){ $("#mres").innerHTML = `<div class="card mute">Agregá al menos una inversión para ver el análisis.</div>`; return; }
+    }
+    let d;
+    try{ d = await api("/api/mis-inversiones", usarPrueba ? {posiciones: st.prueba} : {}); }
+    catch(e){ $("#mres").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+    const ps = x => `${x>=0?"+":"−"}${pesos(Math.abs(x))}`;
+    const max = Math.max(1, ...d.escenarios.map(e=>Math.abs(e.monto)));
+    $("#mres").innerHTML = `
+      <div class="grid">
+        <div class="card"><div class="kicker">Tu cartera (${esc(d.origen)})</div><div class="big">${pesos(d.total)}</div></div>
+        <div class="card"><div class="kicker">Hoy</div><div class="big" style="color:${d.hoy.monto>=0?"var(--ok)":"var(--bad)"}">${d.hoy.con_dato?ps(d.hoy.monto):"—"}</div><div class="small mute">${d.hoy.con_dato?"por la variación del día de tus acciones":"sin acciones con cotización del día"}</div></div>
+        <div class="card"><div class="kicker">Lo que viene</div>${d.proximos.length ? d.proximos.map(p=>`<div class="small" style="margin:4px 0"><b>${esc(p.ticker)}</b>: ${esc(p.texto)}</div>`).join("") : `<div class="small mute">Sin pagos ni eventos en los próximos 60 días.</div>`}</div>
+      </div>
+      ${d.sin_inversiones && d.origen !== "cartera de prueba" ? `<div class="card s-info">Tu cuenta no tiene inversiones todavía: te mostramos tus saldos. Probá con una <a href="#" id="ap">cartera de prueba</a> para ver cómo te afectaría cada inversión.</div>` : ""}
+      <div class="card"><h2>Si pasa esto, a tu cartera le pasa esto</h2><div class="small mute" style="margin-bottom:8px">${esc(d.frase)}</div>
+        ${d.escenarios.map(e => `<div style="margin:12px 0"><div class="row" style="justify-content:space-between"><span>${esc(e.nombre)}</span><b style="color:${e.monto>=0?"var(--ok)":"var(--bad)"}">${ps(e.monto)} <span class="small">(${e.pct>=0?"+":"−"}${pct(Math.abs(e.pct),2)})</span></b></div>
+          <div class="bar" style="margin-top:4px"><span style="width:${Math.abs(e.monto)/max*100}%;background:${e.monto>=0?"var(--ok)":"var(--bad)"}"></span></div>
+          <div class="small mute" style="margin-top:3px">${e.por.map(x=>`${esc(x.ticker)} ${ps(x.monto)}`).join(" · ")}</div></div>`).join("") || `<div class="mute">Sin exposiciones a estos escenarios.</div>`}
+      </div>
+      <h2>Una por una</h2>
+      <div class="grid">${d.tarjetas.map(t => `<div class="card tj">
+        <div class="row" style="justify-content:space-between"><h3>${esc(t.ticker)}</h3><span class="badge s-info">${Math.round(t.peso)}% · ${pesos(t.valor)}</span></div>
+        <div class="small mute">${esc(t.nombre !== t.ticker ? t.nombre + " · " : "")}${esc(t.tipo_txt)} · ${esc(t.nivel_nombre)}</div>
+        ${t.hoy.length ? `<dl><dt>Hoy</dt>${t.hoy.map(x=>`<dd>${esc(x)}</dd>`).join("")}</dl>` : ""}
+        ${t.viene.length ? `<dl><dt>Lo que viene</dt>${t.viene.map(x=>`<dd>${esc(x)}</dd>`).join("")}</dl>` : ""}
+        <dl><dt>Cómo te afecta</dt>${t.afecta.map(x=>`<dd>${esc(x)}</dd>`).join("")}</dl></div>`).join("")}</div>
+      <div class="fuente">Fuentes: ${esc(d.fuentes)}</div><div class="small mute">${esc(d.aviso)}</div>`;
+    if($("#ap")) $("#ap").onclick = e => { e.preventDefault(); st.usarPrueba = true; ir("mias"); };
+  },
+
   async simulacion(){
     const sim = st.sim;
     $("#main").innerHTML = `
-      <div class="row" style="justify-content:space-between"><h1>¿Qué tan acertadas fueron las recomendaciones?</h1><div id="pf">${chips(PERFILES, st.perfil)}</div></div>
+      <div class="row" style="justify-content:space-between"><h1>¿Cuánto ganarías siguiendo la web?</h1><div id="pf">${chips(PERFILES, st.perfil)}</div></div>
+      <div id="plan"><div class="card mute"><i class="fa-solid fa-spinner fa-spin"></i> Leyendo tu saldo y simulando con IOL…</div></div>
+      <h1 style="margin-top:12px">¿Y si lo hubieras hecho antes?</h1>
       <div class="small mute">Volvemos a una fecha pasada, aplicamos las mismas reglas de la API con los datos que había ese día (sin mirar el futuro) y vemos qué pasó hasta hoy. Datos del MCP de IOL.</div>
       <div class="card row" style="align-items:flex-end">
         <label style="flex:1;min-width:150px">Desde hace<select id="sm">${[3,6,9,12].map(m=>`<option value="${m}" ${m===sim.meses?"selected":""}>${m} meses</option>`).join("")}</select></label>
@@ -347,8 +451,11 @@ const VIEWS = {
       </div>
       <div id="sres"><div class="card mute"><i class="fa-solid fa-spinner fa-spin"></i> Bajando el historial del MCP de IOL… la primera vez tarda hasta un minuto y medio (después queda en caché).</div></div>`;
     bindChips("#pf", v => { st.perfil = v; ir("simulacion"); });
-    $("#sgo").onclick = () => { st.sim = {meses:+$("#sm").value, monto:+$("#smo").value || 1000000}; ir("simulacion"); };
-    if(!st.salud?.conectada){ $("#sres").innerHTML = `<div class="card">La simulación usa el historial de precios del MCP. <a href="/auth/iol">Conectá tu cuenta de IOL</a> (solo lectura).</div>`; return; }
+    $("#sgo").onclick = () => { st.sim = {meses:+$("#sm").value, monto:+$("#smo").value || 1000000, montoTocado:true}; ir("simulacion"); };
+    if(!st.salud?.conectada){
+      $("#plan").innerHTML = `<div class="card">El plan usa el saldo real de tu cuenta. <a href="/auth/iol">Conectá tu cuenta de IOL</a> (solo lectura).</div>`;
+      $("#sres").innerHTML = `<div class="card">La simulación usa el historial de precios del MCP. <a href="/auth/iol">Conectá tu cuenta de IOL</a> (solo lectura).</div>`; return; }
+    await verPlan();
     let d;
     try{ d = await api(`/api/simulacion?perfil=${st.perfil}&meses=${sim.meses}&monto=${sim.monto}`); }
     catch(e){ $("#sres").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
@@ -383,6 +490,66 @@ const VIEWS = {
         </table></div>
       <details class="card"><summary>Cómo se calculó</summary><ul>${d.notas.map(n=>`<li class="small">${esc(n)}</li>`).join("")}</ul></details>
       <div class="small mute">${esc(d.aviso)}</div>`;
+  },
+
+  async prueba(){
+    $("#main").innerHTML = `<h1>Prueba real con la plata ficticia</h1>
+      <div class="small mute">Ejecutamos los planes de la web en tu cuenta de la hackathon: 3 carteras en paralelo (conservador, moderado y agresivo) con un tercio de tus pesos y de tus dólares cada una. Cada orden te llega como link de IOL y la confirmás vos: la app nunca opera sola.</div>
+      <div id="pest"><div class="card mute"><i class="fa-solid fa-spinner fa-spin"></i> Leyendo tu cuenta…</div></div><div id="pres"></div>`;
+    if(!st.salud?.conectada){ $("#pest").innerHTML = `<div class="card"><a href="/auth/iol">Conectá tu cuenta de IOL</a> para empezar.</div>`; return; }
+    let d;
+    try{ d = await api("/api/ejecucion"); }catch(e){ $("#pest").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+    const lectura = /read/i.test(d.modo);
+    const reg = d.registro, plan = reg || d.propuesta;
+    const NOMBRE = {conservador:"Conservador", moderado:"Moderado", agresivo:"Agresivo"};
+    const ESTADO = {pendiente:["s-info","Sin enviar"], a_confirmar:["s-warn","Confirmá en IOL"], confirmada:["s-ok","Confirmada"],
+                    invalida:["s-bad","Rechazada"], error:["s-bad","Error"], modo_automatico:["s-bad","Modo automático"]};
+    const monto = o => o.moneda === "USD" ? `US$${Math.round(o.monto).toLocaleString("es-AR")}` : pesos(o.monto);
+    $("#pest").innerHTML = `
+      <div class="card row" style="justify-content:space-between">
+        <div><div class="kicker">Modo de acceso de esta conexión</div><b>${esc(d.modo)}</b>
+          <div class="small mute">${lectura ? "En solo lectura IOL no deja validar órdenes. Pasalo a <b>confirmar operaciones</b>: cada orden te llega como link." : "Cada orden validada te devuelve un link de IOL para confirmarla."}</div></div>
+        <div class="row"><button class="btn sec" id="modo"><i class="fa-solid fa-sliders"></i> Cambiar modo en IOL</button><button class="chip" id="recargar">Ya lo cambié</button></div>
+      </div>
+      ${!reg ? `<div class="card sec info"><b>Paso 1:</b> fijá el plan con tu saldo de ahora. Todavía no se envía nada. <button class="btn" id="crear" style="margin-left:10px">Fijar plan</button></div>` : ""}
+      <div class="grid">${Object.entries(plan.carteras).map(([p,c]) => `<div class="card">
+        <div class="row" style="justify-content:space-between"><h3>${NOMBRE[p]}</h3><span class="small mute">${pesos(c.ars)} + US$${Math.round(c.usd).toLocaleString("es-AR")}</span></div>
+        <table style="margin-top:6px">${c.ordenes.map(o => { const [cl, tx] = ESTADO[o.estado] || ["s-info", o.estado]; return `<tr>
+          <td><b>${esc(o.nombre)}</b><div class="small mute">${esc(o.tipo)} · ${monto(o)}</div>${o.mensaje?`<div class="small" style="color:var(--bad)">${esc(o.mensaje)}</div>`:""}</td>
+          <td style="text-align:right"><span class="badge ${cl}">${tx}</span>
+            ${o.estado==="a_confirmar" && o.url ? `<div style="margin-top:6px"><a class="btn" style="height:34px;display:inline-flex;align-items:center;text-decoration:none;font-size:14px" href="${esc(o.url)}" target="_blank" rel="noopener">Confirmar en IOL</a>
+              <button class="chip" data-ok="${esc(o.id)}" style="margin-top:4px">Ya la confirmé</button></div>` : ""}</td></tr>`; }).join("")}</table>
+        ${reg ? `<button class="btn ${lectura?"":""}" data-val="${p}" style="margin-top:10px;width:100%" ${lectura?"disabled":""}><i class="fa-solid fa-play"></i> Ejecutar plan ${NOMBRE[p].toLowerCase()}</button>` : ""}
+      </div>`).join("")}</div>
+      ${reg ? `<div class="row"><button class="chip" id="reini">Reiniciar la prueba</button><span class="small mute">Plan fijado el ${new Date(reg.creado).toLocaleString("es-AR")}</span></div>` : ""}`;
+    $("#modo").onclick = async () => { try{ const r = await api("/api/modo/link"); window.open(r.url, "_blank", "noopener"); }catch(e){ alert(e.message); } };
+    $("#recargar").onclick = () => ir("prueba");
+    if($("#crear")) $("#crear").onclick = async () => { try{ await api("/api/ejecucion/crear", {}); ir("prueba"); }catch(e){ alert(e.message); } };
+    if($("#reini")) $("#reini").onclick = async () => { if(confirm("¿Borrar el registro de la prueba? (no deshace órdenes ya confirmadas en IOL)")){ await api("/api/ejecucion/reiniciar", {}); ir("prueba"); } };
+    document.querySelectorAll("[data-val]").forEach(b => b.onclick = async () => {
+      b.disabled = true; b.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Validando con IOL…`;
+      try{ await api("/api/ejecucion/validar", {cartera: b.dataset.val}); }catch(e){ alert(e.message); }
+      ir("prueba");
+    });
+    document.querySelectorAll("[data-ok]").forEach(b => b.onclick = async () => { try{ await api("/api/ejecucion/confirmada", {id: b.dataset.ok}); }catch(e){ alert(e.message); } ir("prueba"); });
+    if(!reg || !Object.values(reg.carteras).some(c => c.ordenes.some(o => o.estado === "confirmada"))) return;
+    $("#pres").innerHTML = `<div class="card mute"><i class="fa-solid fa-spinner fa-spin"></i> Calculando resultados con los precios de ahora…</div>`;
+    let r;
+    try{ r = await api("/api/ejecucion/resultados"); }catch(e){ $("#pres").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+    const ps = x => `${x>=0?"+":"−"}${pesos(Math.abs(x))}`;
+    $("#pres").innerHTML = `<h2>Resultados en vivo</h2>
+      <div class="grid">${Object.values(r.carteras).map(c => `<div class="card sec ${c.ganancia>=0?"ok":"bad"}">
+        <div class="row" style="justify-content:space-between"><h3>${NOMBRE[c.perfil]}</h3><span class="small mute">${c.ordenes_confirmadas}/${c.ordenes_total} órdenes · ${String(c.horas).replace(".",",")} h</span></div>
+        <div class="big" style="color:${c.ganancia>=0?"var(--ok)":"var(--bad)"}">${ps(c.ganancia)}</div>
+        <div class="small mute">${(c.pct*100).toFixed(2).replace(".",",")}% sobre ${pesos(c.invertido)}</div>
+        <table style="margin-top:8px"><tr><td>Proyectábamos</td><td><b>${ps(c.esperado)}</b></td></tr>
+          <tr><td>Quieta habría perdido</td><td><b>${ps(c.quieta_real)}</b> <span class="small mute">de poder de compra</span></td></tr></table>
+        <details><summary>Posiciones</summary><table>${c.posiciones.map(x=>`<tr><td>${esc(x.ticker)}</td><td>${pesos(x.valor)}</td><td style="color:${x.ganancia>=0?"var(--ok)":"var(--bad)"}">${ps(x.ganancia)}</td></tr>`).join("")}</table></details>
+      </div>`).join("")}</div>
+      <div class="card small">Tu cuenta según IOL ahora: total <b>${pesos(r.cuenta.total)}</b>, invertido <b>${pesos(r.cuenta.invertido)}</b>, sin invertir <b>${pesos(r.cuenta.saldo)}</b>.
+        <button class="chip" id="act" style="margin-left:8px">Actualizar</button></div>
+      <div class="small mute">${esc(r.aviso)}</div>`;
+    $("#act").onclick = () => ir("prueba");
   },
 
   async verificar(){
