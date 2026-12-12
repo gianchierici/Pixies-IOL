@@ -11,7 +11,8 @@ Desde código:  from backend.mcp_client import llamar
   con la Exception en el lugar del que falló.
 - Seguridad: solo deja pasar herramientas de consulta (get_*, list_*, simulate_*, validate_*).
   Nunca place_order ni nada que opere.
-- Rate limit: como mucho MAX_POR_MINUTO llamadas por minuto entre todos los usos del proceso.
+- Rate limit: como mucho MAX_POR_MINUTO llamadas por minuto entre todos los usos del proceso,
+  y hasta EN_PARALELO a la vez dentro de un mismo llamar() (el orden de los resultados se respeta).
 - Tokens: en IOL_TOKENS (por defecto .iol_tokens.json, en .gitignore). Nunca en el repo.
 """
 from __future__ import annotations
@@ -35,6 +36,7 @@ PUERTO_CALLBACK = int(os.environ.get("IOL_CALLBACK_PORT", "8765"))
 REDIRECT = f"http://localhost:{PUERTO_CALLBACK}/callback"
 MAX_POR_MINUTO = int(os.environ.get("IOL_MAX_POR_MINUTO", "30"))
 TIMEOUT = float(os.environ.get("IOL_MCP_TIMEOUT", "30"))
+EN_PARALELO = int(os.environ.get("IOL_EN_PARALELO", "1"))  # medido: IOL atiende en serie, en paralelo tarda más
 
 PREFIJOS_PERMITIDOS = ("get_", "list_", "simulate_", "validate_")
 
@@ -180,15 +182,18 @@ async def llamar_async(llamadas: list[tuple[str, dict]], interactivo: bool = Fal
         if not permitida(nombre):
             raise HerramientaNoPermitida(f"{nombre}: el Copiloto solo consulta, nunca opera.")
 
-    async def trabajo(s):
-        salida: list[Any] = []
-        for nombre, args in llamadas:
+    sem = asyncio.Semaphore(EN_PARALELO)
+
+    async def una(s, nombre: str, args: dict) -> Any:
+        async with sem:
             await asyncio.to_thread(_esperar_turno)
             try:
-                salida.append(_parsear(await s.call_tool(nombre, args, read_timeout_seconds=TIMEOUT)))
+                return _parsear(await s.call_tool(nombre, args, read_timeout_seconds=TIMEOUT))
             except Exception as e:  # noqa: BLE001 — se devuelve en su lugar, como Posta
-                salida.append(e)
-        return salida
+                return e
+
+    async def trabajo(s):
+        return list(await asyncio.gather(*(una(s, n, a) for n, a in llamadas)))
 
     return await _sesion(trabajo, interactivo)
 

@@ -73,3 +73,40 @@ def test_acciones_variacion_desde_precios_y_caida_al_fijo():
 def test_acciones_por_lote():
     r = mercado.armar_acciones(["X"], [_cotizacion(1000, 800, lote=10)], [])
     assert r[0]["precio"] == 100 and r[0]["var"] == 0.25
+
+
+def test_rend_diario_de_cuotaparte():
+    # IOLCAMA real: 12,625039 (12/11) → 12,830271 (11/12), 29 días corridos
+    barras = [{"date": "2026-12-11", "close": 12.830271}, {"date": "2026-11-12", "close": 12.625039},
+              {"date": "2026-11-20", "close": 0.0}]
+    rd, desde, hasta = mercado.rend_diario(barras)
+    assert (desde, hasta) == ("2026-11-12", "2026-12-11")
+    assert rd == round((12.830271 / 12.625039) ** (1 / 29) - 1, 7)
+
+
+def test_fci_cae_al_fijo_por_fondo(monkeypatch):
+    import backend.mcp_client as m
+    monkeypatch.setattr(m, "llamar", lambda ll: [{"bars": [{"date": "2026-11-12", "close": 100},
+                                                           {"date": "2026-12-12", "close": 101}]}, RuntimeError("x")])
+    fondos = [{"ticker": "A", "rend_diario": 0.0}, {"ticker": "B", "rend_diario": 0.5}]
+    r = mercado._fci_vivo(fondos)
+    assert r[0]["rend_diario"] > 0 and r[0]["hasta"] == "2026-12-12"
+    assert r[1] == fondos[1]
+
+
+def test_cache_de_fondo_devuelve_el_viejo_y_actualiza(monkeypatch):
+    import time as t
+    llamadas = []
+
+    def calc():
+        llamadas.append(1)
+        return len(llamadas)
+    assert cache.obtener("x", 60, calc, de_fondo=True) == 1          # primera vez: espera
+    reloj = t.monotonic() + 120
+    monkeypatch.setattr(cache.time, "monotonic", lambda: reloj)        # venció
+    assert cache.obtener("x", 60, calc, de_fondo=True) == 1          # devuelve el viejo al instante
+    for _ in range(50):
+        if "x" not in cache._recalculando:
+            break
+        t.sleep(0.01)
+    assert cache.obtener("x", 60, calc, de_fondo=True) == 2          # ya actualizado

@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+from datetime import date, timedelta
 from pathlib import Path
 
 from . import cache
@@ -104,17 +105,54 @@ def agregar_macro(snap: dict) -> dict:
     """Pisa `bcra` e `ipc` con las APIs oficiales (caché 1 h). Cada fuente cae al fijo por separado."""
     fuentes = snap.setdefault("fuentes", {})
     try:
-        b = cache.obtener("macro:bcra", cache.MACRO_TTL, _macro_bcra)
+        b = cache.obtener("macro:bcra", cache.MACRO_TTL, _macro_bcra, de_fondo=True)
         snap["bcra"] = {**snap.get("bcra", {}), **{k: v for k, v in b.items() if v is not None}}
         fechas = ", ".join(f"{k} {f}" for k, f in b["fechas"].items())
         fuentes["bcra"] = f"API BCRA Estadísticas v4 ({fechas})"
     except Exception as e:  # noqa: BLE001
         log.warning("BCRA no disponible, uso el fijo: %s", e)
     try:
-        snap["ipc"] = cache.obtener("macro:indec", cache.MACRO_TTL, _macro_indec)
+        snap["ipc"] = cache.obtener("macro:indec", cache.MACRO_TTL, _macro_indec, de_fondo=True)
         fuentes["ipc"] = f"INDEC, IPC nacional vía datos.gob.ar (serie 148.3_INIVELNAL_DICI_M_26, {snap['ipc']['mes']})"
     except Exception as e:  # noqa: BLE001
         log.warning("INDEC no disponible, uso el fijo: %s", e)
+    return snap
+
+
+def rend_diario(barras: list[dict]) -> tuple[float, str, str]:
+    """Cuotapartes diarias → rendimiento diario compuesto entre la primera y la última (días corridos)."""
+    b = sorted((x for x in barras if x.get("close", 0) > 0), key=lambda x: x["date"])
+    if len(b) < 2:
+        raise ValueError("faltan cuotapartes")
+    desde, hasta = b[0]["date"][:10], b[-1]["date"][:10]
+    dias = (date.fromisoformat(hasta) - date.fromisoformat(desde)).days
+    return round((b[-1]["close"] / b[0]["close"]) ** (1 / dias) - 1, 7), desde, hasta
+
+
+def _fci_vivo(fondos: list[dict]) -> list[dict]:
+    from .mcp_client import llamar
+    hoy = date.today()
+    r = llamar([("get_price_history", {"symbol": f["ticker"], "market": "BCBA", "from_date": str(hoy - timedelta(days=30)),
+                                       "to_date": str(hoy)}) for f in fondos])
+    salida = []
+    for f, h in zip(fondos, r):
+        try:
+            rd, desde, hasta = rend_diario(h["bars"])
+            salida.append({**f, "rend_diario": rd, "desde": desde, "hasta": hasta})
+        except (TypeError, KeyError, ValueError, ZeroDivisionError):
+            salida.append(f)  # ese fondo queda del fijo
+    return salida
+
+
+def agregar_fci(snap: dict) -> dict:
+    """Rendimiento de los fondos del snapshot con su cuotaparte de los últimos 30 días (caché 1 h)."""
+    fondos = list(snap.get("fci", []))  # copia: el recálculo de fondo no depende de este snap
+    try:
+        snap["fci"] = cache.obtener("fci", cache.MACRO_TTL, lambda: _fci_vivo(fondos), de_fondo=True)
+        snap.setdefault("fuentes", {})["fci"] = ("MCP get_fci_funds + get_price_history (cuotaparte, últimos 30 días); "
+                                                 "mínimo: VERIFICAR")
+    except Exception as e:  # noqa: BLE001
+        log.warning("FCI no disponible, uso el fijo: %s", e)
     return snap
 
 
@@ -133,7 +171,7 @@ def _snapshot_vivo() -> dict:
         snap = armar_desde_mcp(*curvas, base=base)
         snap["acciones"] = armar_acciones(tickers, cotizaciones, base.get("acciones", []))
         snap["fuentes"]["acciones"] = "MCP get_asset_quote (BCBA, 24 h)"
-        return snap
+        return agregar_fci(snap)
     except Exception as e:  # noqa: BLE001 — cualquier falla del MCP cae al plan B
         log.warning("MCP no disponible, uso snapshot fijo: %s", e)
         base["fuente_datos"] = f"fijo (MCP no disponible: {type(e).__name__})"
@@ -143,5 +181,5 @@ def _snapshot_vivo() -> dict:
 def get_snapshot(fuente: str | None = None) -> dict:
     fuente = (fuente or os.environ.get("MERCADO_FUENTE", "fijo")).lower()
     if fuente == "vivo":
-        return cache.obtener("snapshot:vivo", cache.MERCADO_TTL, _snapshot_vivo)
+        return cache.obtener("snapshot:vivo", cache.MERCADO_TTL, _snapshot_vivo, de_fondo=True)
     return cache.obtener("snapshot:fijo", cache.MERCADO_TTL, snapshot_fijo)
