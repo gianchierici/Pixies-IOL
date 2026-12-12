@@ -113,10 +113,11 @@ def actualizar(clave: str, leer: Lector, snap: dict, store, ahora: datetime) -> 
 
 # ---------- evaluación ----------
 
-def direccion(o: Observacion, declarado: str) -> int:
-    """+1 invierte más arriesgado que su perfil, −1 más conservador, 0 en línea."""
+def direccion(o: Observacion, declarado: str, vendio_en_baja: bool = False) -> int:
+    """+1 invierte más arriesgado que su perfil, −1 más conservador, 0 en línea.
+    `vendio_en_baja`: vendió perdiendo en algún momento de la ventana (la señal dura toda la ventana)."""
     d = (ORDEN[o.cercano] > ORDEN[declarado]) - (ORDEN[o.cercano] < ORDEN[declarado])
-    if d == 0 and o.ventas_en_baja and declarado != "conservador":
+    if d == 0 and (vendio_en_baja or o.ventas_en_baja) and declarado != "conservador":
         return -1                      # dice aguantar caídas pero vende cuando bajan
     return d
 
@@ -157,11 +158,12 @@ def evaluar(obs: list[Observacion], declarado: str, snap: dict, hoy: date, aviso
     if not inv:
         return {**base, "estado": "sin_datos", "direccion": 0,
                 "texto": "Todavía no tenés inversiones para comparar con tu perfil."}
-    d = direccion(inv[-1], declarado)
+    vendio = any(o.ventas_en_baja for o in inv)
+    d = direccion(inv[-1], declarado, vendio)
     if d == 0:
         return {**base, "estado": "en_linea", "direccion": 0,
                 "texto": f"Lo que tenés va con tu perfil {declarado}."}
-    a_favor = [o for o in inv if direccion(o, declarado) == d]
+    a_favor = [o for o in inv if direccion(o, declarado, vendio) == d]
     dias = (date.fromisoformat(inv[-1].fecha) - date.fromisoformat(a_favor[0].fecha)).days
     sostenido = len(inv) >= MIN_OBS and len(a_favor) / len(inv) >= ACUERDO and dias >= MIN_DIAS
     lado = "más arriesgado" if d > 0 else "más tranquilo"
