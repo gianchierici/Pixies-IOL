@@ -1,0 +1,73 @@
+{
+ "titulo": "Noticias de Mercado 11-12-2026: Riesgo País en 932 pbs, Metrogas y Petróleo",
+ "resumen": "Resumen del 11 de diciembre de 2026. El riesgo país sigue en 932 pbs, prorrogan la licencia de Metrogas, el IPC CABA bajó al 1,6% y se desploma el petróleo.",
+ "url": "https://www.invertironline.com/posts/reportes/rdm-noticiasdemercado-11-12-2026",
+ "noticias": [
+  {
+   "seccion": "Resumen Mercado Internacional",
+   "titular": "Las acciones de Nvidia (NVDA) operan sin grandes cambios en las operaciones extendidas de este viernes, tras desplomarse un 5,5% en la sesión regular del jueves, poniendo a prueba sus niveles más bajos desde mayo de 2025 y borrando las ganancias posteriores a la salida y reincorporación de su CEO, Jensen Huang",
+   "texto": "Las acciones de Nvidia (NVDA) operan sin grandes cambios en las operaciones extendidas de este viernes, tras desplomarse un 5,5% en la sesión regular del jueves, poniendo a prueba sus niveles más bajos desde mayo de 2025 y borrando las ganancias posteriores a la salida y reincorporación de su CEO, Jensen Huang. La caída se produjo en medio de un fuerte escrutinio regulatorio sobre sus controles internos y presuntos envíos de chips a China, sumado al temor por la sostenibilidad del financiamiento en infraestructura de inteligencia artificial luego de que el desarrollador Nscale pausara un proyecto clave para Anthropic por dificultades crediticias."
+  },
+  {
+   "seccion": "Resumen Mercado Internacional",
+   "titular": "Los precios del petróleo se desploman este viernes hasta sus niveles más bajos desde agosto",
+   "texto": "Los precios del petróleo se desploman este viernes hasta sus niveles más bajos desde agosto luego de que los acontecimientos políticos en Estados Unidos e Israel alimentaran las expectativas de una posible desescalada en el conflicto con Irán, reduciendo así la prima de riesgo geopolítico que sostenía las cotizaciones. En concreto, los futuros del crudo Brent retroceden un 5,19% hasta los USD 85,49 por barril y los del West Texas Intermediate (WTI) caen un 5,3% hasta los USD 77,61, encaminando a ambos referentes a registrar su segunda caída semanal consecutiva con pérdidas superiores al 6%."
+  },
+  {
+   "seccion": "Resumen Mercado Internacional",
+   "titular": "El índice dólar (DXY) retrocede un 0,5% este viernes",
+   "texto": "El índice dólar (DXY) retrocede un 0,5% este viernes, tomándose un respiro tras superar el máximo de 21 meses en la rueda previa, aunque se encamina a sellar su séptima semana consecutiva al alza impulsado por la búsqueda de refugio ante el desplome tecnológico y la persistente inflación estadounidense. En este contexto, el euro (+0,5% a US$ 1,0817) y la libra esterlina (+0,3% a US$ 1,2949) lograron recuperar parte del terreno perdido a la espera de las decisiones de tasas de sus bancos centrales la próxima semana."
+  },
+  {
+   "seccion": "Resumen Mercado Internacional",
+   "titular": "El precio del Bitcoin (BTC) retrocede un 2,1% este viernes hasta los USD 46.708, acompañado por bajas generalizadas en las principales altcoins como Ethereum (-0,7%) y Solana (-3,8%), debido a la presión por las expectativas de mayores tasas de interés en Estados Unidos y los temores sobre la vulnerabilidad criptográfica frente a los avances en inteligencia artificial",
+   "texto": "El precio del Bitcoin (BTC) retrocede un 2,1% este viernes hasta los USD 46.708, acompañado por bajas generalizadas en las principales altcoins como Ethereum (-0,7%) y Solana (-3,8%), debido a la presión por las expectativas de mayores tasas de interés en Estados Unidos y los temores sobre la vulnerabilidad criptográfica frente a los avances en inteligencia artificial. Pese al retroceso diario y a acumular una caída del 46% en lo que va de 2026, la mayor criptomoneda se encamina a registrar un avance cercano al 10% en los últimos días, sellando así su primera semana positiva en diez semanas tras haber tocado mínimos de casi tres años."
+  },
+  {
+   "seccion": "Resumen Mercado Internacional",
+   "titular": "Las acciones de Airbnb (ABNB) avanzan un 2% luego de que JPMorgan elevara la calificación de la plataforma de alojamiento y viajes a \"sobreponderar\" (overweight)",
+   "texto": "Las acciones de Airbnb (ABNB) avanzan un 2% luego de que JPMorgan elevara la calificación de la plataforma de alojamiento y viajes a \"sobreponderar\" (overweight). El banco fundamentó su mejora en la expectativa de que una ejecución impulsada por inteligencia artificial, múltiples palancas de expansión y una mejor estrategia de precios, que logra un mayor volumen de noches reservadas a tarifas más accesibles, impulsen el crecimiento de la compañía durante 2027."
+  },
+  {
+   "seccion": "Resumen Mercado Local",
+   "titular": "MSCI Merval subió un +1,37%",
+   "texto": "El MSCI Merval subió un +1,37% en la última jornada hábil, cerrando en 84.849. Las mayores alzas de la sesión fueron BBAR (+3,87%), ECOG (+2,52%), ALUA (+2,47%). Por otra parte, las mayores bajas de la jornada fueron TRAN (-2,95%), COME (-2,05%), CRES (-1,17%)."
+  },
+  {
+   "seccion": "Resumen Mercado Local",
+   "titular": "El Gobierno nacional oficializó este viernes, mediante el Decreto 1488/2026 publicado en el Boletín Oficial, la prórroga por 20 años de la licencia de Metrogas (METR) para operar el servicio público de distribución de gas natural en la Ciudad de Buenos Aires y nueve municipios del conurbano bonaerense a partir del 28 de diciembre de 2027, fecha en que expira su concesión original de 35 años",
+   "texto": "El Gobierno nacional oficializó este viernes, mediante el Decreto 1488/2026 publicado en el Boletín Oficial, la prórroga por 20 años de la licencia de Metrogas (METR) para operar el servicio público de distribución de gas natural en la Ciudad de Buenos Aires y nueve municipios del conurbano bonaerense a partir del 28 de diciembre de 2027, fecha en que expira su concesión original de 35 años. Para que la renovación entre en plena vigencia, tanto la distribuidora como su sociedad controlante dispondrán de un plazo de diez días para acreditar el desistimiento de cualquier reclamo o acción judicial contra el Estado Nacional vinculado a la prestación y remuneración del servicio."
+  },
+  {
+   "seccion": "Macroeconomía Argentina",
+   "titular": "la deuda soberana en dólares extendió el rebote iniciado en Nueva York",
+   "texto": "En el regreso de la actividad bursátil local tras el feriado, la deuda soberana en dólares extendió el rebote iniciado en Nueva York. Las subas estuvieron lideradas por el GD29 (+2,22%) y el GD41 (+2,18%) entre los títulos Globales, y por el AL41 (+1,89%) y el AL35 (+1,75%) dentro de los Bonares, registrándose retrocesos aislados únicamente en el GD46 (-0,60%) y el AN29 (-0,47%)."
+  },
+  {
+   "seccion": "Macroeconomía Argentina",
+   "titular": "La deuda soberana en dólares transitó una rueda de consolidación con movimientos acotados tras las subas previas",
+   "texto": "La deuda soberana en dólares transitó una rueda de consolidación con movimientos acotados tras las subas previas, logrando sostener gran parte del terreno recuperado pese al desplome de Wall Street y manteniendo el Riesgo País medido por JP Morgan en torno a los 932 puntos básicos. Dentro de una jornada dispar, las subas estuvieron encabezadas por el GD30 (+0,86%) y el GD38 (+0,41%) entre los títulos Globales, y por el AN29 (+1,42%) y el AL29 (+0,33%) en los Bonares, mientras que las mayores bajas se registraron en el tramo largo con retrocesos en el AL41 (-1,28%) y el GD41 (-0,98%)."
+  },
+  {
+   "seccion": "Macroeconomía Argentina",
+   "titular": "El Ministerio de Economía afronta este viernes la última licitación de deuda de 2026,",
+   "texto": "El Ministerio de Economía afronta este viernes la última licitación de deuda de 2026, en la que buscará renovar vencimientos por unos $15 billones, compuestos en un 57% por títulos CER y un 43% por bonos duales, incluyendo tenencias públicas, en un contexto de liquidez en pesos más acotada, con depósitos del Tesoro por $4,5 billones y pases tomados por el BCRA por $1,2 billones. Con la atención del mercado puesta en el nivel de rollover y las tasas convalidadas, el menú ofrecido incluye nuevas letras capitalizables en pesos a abril y agosto de 2027, reaperturas de bonos CER (TZXY7 y TZXO7), letras dólar linked cero cupón (D31M7 y una nueva a noviembre de 2027) y los bonos duales CER/TAMAR (TXMD8 y TXMJ9) con vencimiento en 2028 y 2029."
+  },
+  {
+   "seccion": "Macroeconomía Argentina",
+   "titular": "La inflación en la Ciudad de Buenos Aires se desaceleró al 1,6% en noviembre",
+   "texto": "La inflación en la Ciudad de Buenos Aires se desaceleró al 1,6% en noviembre, 0,3 puntos porcentuales por debajo del 1,9% de octubre, acumulando una suba del 28,1% en los primeros once meses del año y un 31,5% en la medición interanual. El resultado estuvo impulsado por la estabilidad en el rubro de alimentos (que avanzó apenas un 0,1%) y una caída del 4,4% en los precios estacionales, factores que compensaron las mayores presiones provenientes de los servicios (+2,3%) y los precios regulados (+2,9%), encabezados por alzas en equipamiento del hogar (+4,4%), seguros y servicios financieros (+3,7%) y transporte (+2,6%)."
+  },
+  {
+   "seccion": "Macroeconomía Argentina",
+   "titular": "El Banco Central (BCRA) interrumpió nuevamente el jueves sus compras de divisas en el mercado oficial de cambios",
+   "texto": "El Banco Central (BCRA) interrumpió nuevamente el jueves sus compras de divisas en el mercado oficial de cambios tras haber acumulado adquisiciones por USD 65 millones en lo que va de la semana, en una jornada de actividad moderada con un volumen operado en el segmento de contado de USD 700,9 millones. De este modo, la autoridad monetaria mantuvo sin cambios su saldo comprador mensual de diciembre en USD 194 millones, mientras que las compras netas acumuladas en todo 2026 permanecieron en USD 16.679 millones."
+  },
+  {
+   "seccion": "Macroeconomía Argentina",
+   "titular": "Las reservas del BCRA se sitúan en USD 49.596 millones",
+   "texto": "Las reservas del BCRA se sitúan en USD 49.596 millones."
+  }
+ ],
+ "fecha": "2026-12-11"
+}

@@ -98,19 +98,31 @@ footer{font-size:13px;color:var(--mute);text-align:center;padding:16px 24px}
   <nav id="nav"></nav>
   <header class="top">
     <div class="logo">Copiloto Inversor <small>Prototipo · Hackathon IOL</small></div>
-    <div class="row"><div class="asof" id="asof">cargando datos…</div><div id="conexion"></div></div>
+    <div class="row"><div id="perfilbadge"></div><div class="asof" id="asof">cargando datos…</div><div id="conexion"></div></div>
   </header>
   <div class="mainwrap"><main id="main"></main>
   <footer>Prototipo hecho en la hackathon de IOL. No es un sitio oficial de IOL. Solo consulta datos (no opera ni mueve plata). Información de mercado según tu perfil; no es recomendación de inversión. Datos: MCP de IOL, BCRA, INDEC.</footer></div>
 </div>
 <script>
 const VISTAS = [
-  ["inicio","Inicio","fa-house"],["explorar","Explorar","fa-compass"],["mapa","Mi mapa","fa-layer-group"],
+  ["perfil","Mi perfil","fa-user"],["inicio","Inicio","fa-house"],["explorar","Explorar","fa-compass"],["mapa","Mi mapa","fa-layer-group"],
   ["deposito","Primer depósito","fa-piggy-bank"],["seguimiento","Seguimiento","fa-chart-line"],["simulacion","Simulación","fa-flask"],["verificar","¿Es estafa?","fa-shield-halved"]
 ];
 const st = {vista:"inicio", perfil:"moderado", riesgoso:false, respuestas:{}, explicando:null,
             seg:{perfil:"conservador", caso:"tecnologia", semanas:4}, salud:null, origen:"cuenta", sim:{meses:6, monto:1000000}, ahorro:500000, dias:15, eleccion:null};
 try{ Object.assign(st.respuestas, JSON.parse(localStorage.getItem("respuestas")||"{}")) }catch(e){}
+try{ const p = localStorage.getItem("perfil"); if(p){ st.perfil = p; } else { st.vista = "perfil"; } }catch(e){ st.vista = "perfil"; }
+const elegirPerfil = p => { st.perfil = p; try{ localStorage.setItem("perfil", p) }catch(e){} perfilBadge(); };
+const TIPO_NOMBRE = {pesos:"Pesos (caución y fondos)", cer:"Bonos que ajustan por inflación", usd:"Dólares y bonos en dólares", acciones:"Acciones y CEDEARs"};
+const PERFIL_INFO = {
+  conservador:{t:"Conservador", d:"Priorizás no perder. Aceptás ganar menos a cambio de que tu plata no se mueva mucho.", obj:"50% pesos · 25% CER · 25% dólares · 0% acciones"},
+  moderado:{t:"Moderado", d:"Buscás crecer de a poco. Aceptás algunas subas y bajas si a la larga rinde más.", obj:"25% pesos · 25% CER · 35% dólares · 15% acciones"},
+  agresivo:{t:"Agresivo", d:"Buscás el mayor crecimiento. Aceptás caídas fuertes en el camino.", obj:"10% pesos · 10% CER · 40% dólares · 40% acciones"}};
+function perfilBadge(){
+  const el = document.getElementById("perfilbadge"); if(!el) return;
+  el.innerHTML = `<button class="chip on" id="pb"><i class="fa-solid fa-user"></i> Perfil ${esc(PERFIL_INFO[st.perfil]?.t || st.perfil)}</button>`;
+  document.getElementById("pb").onclick = () => ir("perfil");
+}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pesos = x => "$" + Math.round(x).toLocaleString("es-AR");
@@ -164,12 +176,53 @@ async function ir(v){
   window.scrollTo(0,0);
 }
 
+function barrasPerfil(d){
+  const tipos = ["pesos","cer","usd","acciones"];
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2>Tu cartera contra tu perfil ${esc(PERFIL_INFO[st.perfil]?.t||"")}</h2>
+      <span class="badge ${d.alineacion>=80?"s-ok":d.alineacion>=60?"s-warn":"s-bad"}">${Math.round(d.alineacion)}% alineada</span></div>
+    <div class="small mute" style="margin:4px 0 12px">Barra violeta: lo que tenés. Marca negra: lo que sugiere tu perfil. Datos de: <b>${esc(d.origen)}</b> (${pesos(d.total)}).</div>
+    ${tipos.map(t => { const c = d.cartera[t]||0, o = d.objetivo[t]||0, dv = c-o;
+      return `<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><b>${TIPO_NOMBRE[t]}</b>
+        <span class="small">${Math.round(c)}% tenés · ${Math.round(o)}% sugiere ${Math.abs(dv)>=5 ? `<span class="badge ${dv>0?"s-warn":"s-info"}">${dv>0?"te sobran":"te faltan"} ${Math.round(Math.abs(dv))} puntos</span>` : `<span class="badge s-ok">en línea</span>`}</span></div>
+        <div style="position:relative;margin-top:6px"><div class="bar" style="height:12px"><span style="width:${Math.min(100,c)}%"></span></div>
+        <div style="position:absolute;top:-4px;left:calc(${o}% - 1px);width:3px;height:20px;background:var(--primary-900);border-radius:2px" title="Sugerido: ${o}%"></div></div></div>`; }).join("")}
+  </div>`;
+}
+function noticiasHTML(n){
+  if(!n || !n.disponible) return `<div class="card mute">${esc(n?.texto || "No pudimos traer las noticias de IOL Research.")}</div>`;
+  const NIV = {directo:["s-bad","Te toca directo"], tu_cartera:["s-warn","En tu cartera"], tu_perfil:["s-info","En tu perfil"], no_aplica:["",""], contexto:["",""]};
+  const item = i => `<div style="border-top:1px solid var(--grey-200);padding:12px 0">
+      <div class="row" style="justify-content:space-between;align-items:flex-start"><b style="flex:1">${esc(i.titular)}</b>${NIV[i.impacto.nivel][1] ? `<span class="badge ${NIV[i.impacto.nivel][0]}">${NIV[i.impacto.nivel][1]}</span>` : ""}</div>
+      <div style="margin-top:6px;background:var(--primary-50);padding:8px 10px;border-radius:8px"><span class="kicker">Cómo te afecta: </span>${esc(i.impacto.texto)}</div>
+      <details><summary>Leer la noticia de IOL</summary><p class="small" style="margin:6px 0">${esc(i.texto)}</p></details></div>`;
+  const noAplica = n.otras.filter(i => i.impacto.nivel === "no_aplica");
+  return `<div class="card"><div class="kicker">Noticias del día · IOL Research</div>
+    <h2 style="margin:6px 0"><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.titulo)}</a></h2>
+    <p class="mute" style="margin:0 0 6px">${esc(n.texto)}</p>
+    ${n.noticias.map(item).join("")}
+    ${n.otras.length ? `<details><summary>Otras noticias (${n.otras.length})${noAplica.length ? ` · ${noAplica.length} no afectan a tu perfil` : ""}</summary>${n.otras.map(item).join("")}</details>` : ""}
+    <div class="fuente" style="margin-top:8px">${esc(n.fuente)}</div></div>`;
+}
+
 const VIEWS = {
-  async inicio(){
-    const d = await api(`/api/inicio?perfil=${st.perfil}&origen=${st.origen}`);
-    const cta = st.salud?.conectada ? await api("/api/cuenta").catch(() => null) : null;
+  async perfil(){
     $("#main").innerHTML = `
-      <div class="row" style="justify-content:space-between"><h1>Tu semana, según tu perfil</h1><div id="pf">${chips(PERFILES, st.perfil)}</div></div>
+      <h1>¿Cuál es tu perfil inversor?</h1>
+      <div class="mute">Es el que te dio <a href="https://iol.invertironline.com/User/MiPerfilCliente?evaluarPerfilInversor=True" target="_blank" rel="noopener">el test oficial de IOL</a>. Todo lo que ves en la app cambia según tu perfil: qué te mostramos, qué noticias te importan y qué opciones te sugerimos.</div>
+      <div class="grid">${Object.entries(PERFIL_INFO).map(([k,v]) => `<button class="opt ${k===st.perfil && localStorage.getItem("perfil") ? "on":""}" data-p="${k}">
+          <h2>${v.t}</h2><p style="margin:8px 0">${v.d}</p><div class="small mute">Cartera sugerida: ${v.obj}</div></button>`).join("")}</div>
+      <div class="card s-info"><b>¿No sabés tu perfil, o sentís que no te representa?</b> Podés ser conservador en pesos y animarte con CEDEARs.
+        <a href="#" id="am">Armá tu mapa a medida</a> respondiendo con inversiones reales.</div>`;
+    document.querySelectorAll(".opt[data-p]").forEach(b => b.onclick = () => { elegirPerfil(b.dataset.p); ir("inicio"); });
+    $("#am").onclick = e => { e.preventDefault(); ir("mapa"); };
+  },
+  async inicio(){
+    const [d, cta, nt] = await Promise.all([
+      api(`/api/inicio?perfil=${st.perfil}&origen=${st.origen}`),
+      st.salud?.conectada ? api("/api/cuenta").catch(() => null) : null,
+      api(`/api/noticias?perfil=${st.perfil}&origen=${st.origen}`).catch(e => ({disponible:false, texto:e.message}))]);
+    $("#main").innerHTML = `
+      <div class="row" style="justify-content:space-between"><h1>Tu día, según tu perfil ${esc(PERFIL_INFO[st.perfil]?.t||"")}</h1><div id="pf">${chips(PERFILES, st.perfil)}</div></div>
       <div class="small mute">Elegí el perfil que te dio <a href="https://iol.invertironline.com/User/MiPerfilCliente?evaluarPerfilInversor=True" target="_blank" rel="noopener">el test oficial de IOL</a>. Datos de: <b>${esc(d.origen)}</b> (${pesos(d.total)}).
         ${st.salud?.conectada ? `<a href="#" id="og">${st.origen==="cuenta" ? "Ver con una cartera de ejemplo" : "Ver con mi cuenta"}</a>` : `<a href="/auth/iol">Conectá tu cuenta de IOL</a> para ver tu cartera real.`}</div>
       ${cta ? `<div class="card"><div class="row" style="justify-content:space-between"><h2>Mi cuenta de IOL</h2><span class="badge ${cta.solo_lectura?"s-ok":"s-warn"}">Acceso: ${esc(cta.modo)}</span></div>
@@ -178,12 +231,11 @@ const VIEWS = {
         <div><div class="kicker">Invertido</div><b style="font-size:22px">${pesos(cta.invertido)}</b></div></div>
         ${cta.posiciones.length ? `<table style="margin-top:10px"><tr><th>Activo</th><th>Rubro</th><th>Qué tan movido</th><th>Valor</th></tr>${cta.posiciones.map(p=>`<tr><td><b>${esc(p.ticker)}</b></td><td>${esc(p.rubro)}</td><td>${esc(p.nivel_nombre)}</td><td>${pesos(p.valor)}</td></tr>`).join("")}</table>`
           : `<p class="mute" style="margin:10px 0 0">Todavía no tenés inversiones: tu plata está quieta. <a href="#" id="pp">Ver tu primer paso</a></p>`}</div>` : ""}
-      <div class="grid">
-        <div class="card"><div class="kicker">Alineación con tu perfil</div><div class="big">${Math.round(d.alineacion)}%</div>
-          <div class="bar" style="margin-top:10px"><span style="width:${d.alineacion}%"></span></div></div>
-        <div class="card" style="grid-column:span 2"><div class="kicker">Lo más importante</div><h2 style="margin-top:6px">${esc(d.frase)}</h2>
-          <p class="mute" style="margin:8px 0 0">${esc(d.conclusion)}</p></div>
-      </div>
+      <div class="card"><div class="kicker">Lo más importante</div><h2 style="margin-top:6px">${esc(d.frase)}</h2>
+        <p class="mute" style="margin:8px 0 0">${esc(d.conclusion)}</p></div>
+      ${barrasPerfil(d)}
+      ${noticiasHTML(nt)}
+      <h2 style="margin-top:8px">Tu cartera, parte por parte</h2>
       ${d.secciones.map(s => `
         <div class="card sec ${s.estado}">
           <div class="row" style="justify-content:space-between"><h2>${esc(s.etiqueta)}</h2>
@@ -194,7 +246,7 @@ const VIEWS = {
           <div class="fuente" style="margin-top:8px">Fuentes: ${s.fuentes.map(esc).join(" · ")}</div>
         </div>`).join("")}
       <div class="small mute">${esc(d.aviso)}</div>`;
-    bindChips("#pf", v => { st.perfil = v; ir("inicio"); });
+    bindChips("#pf", v => { elegirPerfil(v); ir("inicio"); });
     if($("#og")) $("#og").onclick = e => { e.preventDefault(); st.origen = st.origen==="cuenta" ? "ejemplo" : "cuenta"; ir("inicio"); };
     if($("#pp")) $("#pp").onclick = e => { e.preventDefault(); ir("deposito"); };
   },
@@ -207,7 +259,7 @@ const VIEWS = {
       <div class="grid">${d.opciones.map(tarjeta).join("")}</div>
       ${st.riesgoso && d.riesgosas?.length ? `<h2>Un escalón más arriesgado</h2><div class="grid">${d.riesgosas.map(tarjeta).join("")}</div>` : ""}
       <div class="small mute">${esc(d.aviso)}</div>`;
-    bindChips("#pf", v => { st.perfil = v; ir("explorar"); });
+    bindChips("#pf", v => { elegirPerfil(v); ir("explorar"); });
     $("#rg").onchange = e => { st.riesgoso = e.target.checked; ir("explorar"); };
   },
 
@@ -346,7 +398,7 @@ const VIEWS = {
         <button class="btn" id="sgo">Simular</button>
       </div>
       <div id="sres"><div class="card mute"><i class="fa-solid fa-spinner fa-spin"></i> Bajando el historial del MCP de IOL… la primera vez tarda hasta un minuto y medio (después queda en caché).</div></div>`;
-    bindChips("#pf", v => { st.perfil = v; ir("simulacion"); });
+    bindChips("#pf", v => { elegirPerfil(v); ir("simulacion"); });
     $("#sgo").onclick = () => { st.sim = {meses:+$("#sm").value, monto:+$("#smo").value || 1000000}; ir("simulacion"); };
     if(!st.salud?.conectada){ $("#sres").innerHTML = `<div class="card">La simulación usa el historial de precios del MCP. <a href="/auth/iol">Conectá tu cuenta de IOL</a> (solo lectura).</div>`; return; }
     let d;
@@ -423,7 +475,7 @@ function conexion(){
 async function iniciar(){
   $("#asof").textContent = "cargando datos del MCP de IOL…";
   try{ st.salud = await api("/api/salud"); }catch(e){ st.salud = null; }
-  conexion(); nav(); ir(st.vista);
+  conexion(); perfilBadge(); nav(); ir(st.vista);
 }
 const q = new URLSearchParams(location.search);
 if(q.get("conexion")){

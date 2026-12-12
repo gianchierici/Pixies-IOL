@@ -22,7 +22,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
-from . import (categorias, cuenta, demo, impacto, incentivos, iol_mcp, mercado, opciones, primer_paso, seguimiento,
+from . import (categorias, cuenta, demo, impacto, incentivos, iol_mcp, mercado, noticias, opciones, primer_paso, seguimiento,
                simulacion, simular, swipe, verificador)
 from .perfiles import CARTERAS_EJEMPLO, PERFILES, PerfilGranular
 
@@ -159,6 +159,16 @@ def _cartera(perfil: str, origen: str):
 def get_inicio(perfil: Perfil = "moderado", origen: Literal["cuenta", "ejemplo"] = "cuenta"):
     c, de = _cartera(perfil, origen)
     return {**impacto.inicio(snap(), perfil, c), "origen": de}
+
+
+@app.get("/api/noticias")
+def get_noticias(perfil: Perfil = "moderado", origen: Literal["cuenta", "ejemplo"] = "cuenta"):
+    """Noticias del día de IOL Research, ordenadas por cuánto tocan TU cartera y TU perfil."""
+    c, de = _cartera(perfil, origen)
+    pos = None
+    if de == "tu cuenta de IOL":
+        pos = cuenta.resumen(snap())["posiciones"]
+    return {**noticias.del_dia(noticias.ultimo(), c, perfil, pos), "origen": de}
 
 
 @app.get("/api/explorar")
