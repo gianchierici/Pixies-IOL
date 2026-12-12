@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+from . import incentivos
 from .opciones import dias_entre, fecha, ganancia_usd_anual, pct, pesos, rendimiento_cer, tarjeta_caucion
 from .perfiles import PerfilGranular
 
@@ -85,8 +86,9 @@ def elegir(perfil: PerfilGranular, snap: dict, monto: float) -> dict:
 
 
 def primer_paso(perfil: PerfilGranular, snap: dict, ahorro: float = 500_000,
-                monto: float = MONTO_PRIMER_PASO) -> dict:
-    """Pantalla del primer depósito. `ahorro` = lo que la persona dice que tiene quieto."""
+                monto: float = MONTO_PRIMER_PASO, dias: int = 0) -> dict:
+    """Pantalla del primer depósito. `ahorro` = lo que la persona dice que tiene quieto;
+    `dias` = días desde que abrió la cuenta (para el costo acumulado de los incentivos)."""
     o = elegir(perfil, snap, monto)
     ipc = snap["ipc"]["var"]
     gana = o["rend_mes"] > ipc
@@ -99,6 +101,7 @@ def primer_paso(perfil: PerfilGranular, snap: dict, ahorro: float = 500_000,
         "paso": {**o, "monto": monto, "le_gana_a_la_inflacion": gana, "texto": texto},
         "cta": {"texto": "Depositar en IOL", "url": None,
                 "nota": "VERIFICAR con IOL el link directo a la pantalla de depósito. La app no deposita ni opera."},
+        "incentivos": incentivos.todos(snap, perfil, ahorro, dias),
         "aviso": "Información de mercado según tus preferencias. No es recomendación de inversión.",
     }
     if ahorro >= snap.get("caucion", {}).get("min", float("inf")):
