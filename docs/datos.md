@@ -38,3 +38,17 @@ Reglas que el cliente hace cumplir:
 - Máximo 30 llamadas por minuto por proceso (`IOL_MAX_POR_MINUTO`).
 
 Variables opcionales: `IOL_MCP_URL`, `IOL_TOKENS`, `IOL_CALLBACK_PORT` (8765), `IOL_MCP_TIMEOUT` (30 s).
+
+## Para la API (C)
+
+| Endpoint sugerido | Función | Devuelve |
+|---|---|---|
+| (todos) | `mercado.get_snapshot()` | el snapshot; llamarla una vez al arrancar el server para precalentar la caché (la 1ª vez en vivo tarda ≈ 4 s) |
+| `GET /inicio?perfil=&real=` | `cartera.obtener(snap, perfil, real)` → `["cartera"]` a `impacto.inicio` | `{cartera: Cartera, cuenta, sin_invertir, detalle, tipo_de_cambio, fuente}`; sin login → cartera de ejemplo (`fuente: "ejemplo"`) |
+| `GET /simular?ticker=&monto=&moneda=` | `simular.simular_bono(ticker, monto, moneda)` | `{cuanto, cuando, cobras_total, ganancia, ganancia_pct, tir, vence, pagos[], fuente}` |
+| `GET /validar?ticker=&monto=` | `simular.validar_compra(ticker, monto)` | `{valida, estado, texto, avisos, fuente}` |
+
+- `cartera.obtener(...)["cuenta"]` es la entrada de `primer_paso.sin_deposito`.
+- `validate_order` **no devuelve costos ni comisiones**: solo `validated` o `requires_ddjj` (bonos en dólares piden declaración
+  jurada). Para "Ver costo real" usar `simular_bono` (cuánto cobrás y cuándo, con precios de IOL).
+- La cuenta de la hackatón tiene $10.000.000 y US$10.000 sin invertir y ninguna posición.
