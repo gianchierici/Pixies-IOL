@@ -53,5 +53,6 @@ def test_vivo_cae_al_fijo_si_el_mcp_falla(monkeypatch):
     def falla(_):
         raise ConnectionError("sin red")
     monkeypatch.setattr(m, "llamar", falla)
+    monkeypatch.setattr(mercado, "agregar_macro", lambda s: s)  # sin red en los tests
     s = mercado.get_snapshot("vivo")
     assert s["fuente_datos"].startswith("fijo (MCP no disponible")

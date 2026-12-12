@@ -15,8 +15,12 @@ from backend.mercado import get_snapshot
 snap = get_snapshot()          # MERCADO_FUENTE=fijo (default) | vivo
 ```
 - `fijo`: `backend/datos/snapshot_ejemplo.json`. Plan B offline: anda sin red ni login.
-- `vivo`: curvas USD (NY y AR), CER, caución y MEP del MCP (≈ 2 s, después caché de 60 s).
-  IPC, BCRA, acciones, historial y FCI siguen saliendo del fijo hasta la Fase 2.
+- `vivo`: curvas USD (NY y AR), CER, caución y MEP del MCP (≈ 2 s, después caché de 60 s), más:
+  - `bcra` (API BCRA v4, caché 1 h): `mayorista` y `minorista` ($ por USD), `badlar` (decimal, TNA),
+    `reservas` (millones de USD) y `fechas` (fecha de cada dato: el BCRA publica con 1-3 días de atraso).
+  - `ipc` (INDEC vía datos.gob.ar, caché 1 h): `{mes, var, prev}` en decimal.
+  - Si el BCRA o el INDEC fallan, ese bloque queda del fijo; si falla el MCP, todo el mercado queda del fijo.
+  Acciones, historial y FCI siguen saliendo del fijo.
 - `snap["fuente_datos"]` dice de dónde salió: `vivo`, `fijo` o `fijo (MCP no disponible: ...)`. Mostrarlo en la web.
 
 ## Llamar al MCP directo

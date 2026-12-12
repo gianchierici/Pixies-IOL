@@ -4,10 +4,10 @@ get_snapshot() devuelve el dict con el contrato de docs/logica.md ("Campos del s
 
 Fuente según la variable de entorno MERCADO_FUENTE:
   - "fijo" (por defecto): backend/datos/snapshot_ejemplo.json (datos reales del 12/12 14:37). Plan B offline.
-  - "vivo": curvas USD/CER y caución del MCP de IOL, encima del snapshot fijo (historial, FCI, acciones,
-    IPC y BCRA siguen del fijo hasta que estén sus conectores). Si el MCP falla, devuelve el fijo
-    y lo avisa en `fuente_datos`.
-Caché de 60 s: muchas visitas a la web = como mucho 4 llamadas al MCP por minuto.
+  - "vivo": curvas USD/CER y caución del MCP de IOL + IPC (INDEC) y dólar/BADLAR/reservas (BCRA), encima del
+    snapshot fijo (historial, FCI y acciones siguen del fijo). Si el MCP falla, devuelve el fijo y lo avisa en
+    `fuente_datos`; si falla el BCRA o el INDEC, ese bloque queda del fijo.
+Caché: 60 s mercado (como mucho 4 llamadas al MCP por minuto) y 1 h macro.
 """
 from __future__ import annotations
 
@@ -67,9 +67,37 @@ def armar_desde_mcp(ny: dict, arg: dict, cer: dict, caucion: dict, base: dict) -
     return snap
 
 
+def _macro_bcra() -> dict:
+    from .fuentes import bcra
+    return bcra.obtener()
+
+
+def _macro_indec() -> dict:
+    from .fuentes import indec
+    return indec.obtener()
+
+
+def agregar_macro(snap: dict) -> dict:
+    """Pisa `bcra` e `ipc` con las APIs oficiales (caché 1 h). Cada fuente cae al fijo por separado."""
+    fuentes = snap.setdefault("fuentes", {})
+    try:
+        b = cache.obtener("macro:bcra", cache.MACRO_TTL, _macro_bcra)
+        snap["bcra"] = {**snap.get("bcra", {}), **{k: v for k, v in b.items() if v is not None}}
+        fechas = ", ".join(f"{k} {f}" for k, f in b["fechas"].items())
+        fuentes["bcra"] = f"API BCRA Estadísticas v4 ({fechas})"
+    except Exception as e:  # noqa: BLE001
+        log.warning("BCRA no disponible, uso el fijo: %s", e)
+    try:
+        snap["ipc"] = cache.obtener("macro:indec", cache.MACRO_TTL, _macro_indec)
+        fuentes["ipc"] = f"INDEC, IPC nacional vía datos.gob.ar (serie 148.3_INIVELNAL_DICI_M_26, {snap['ipc']['mes']})"
+    except Exception as e:  # noqa: BLE001
+        log.warning("INDEC no disponible, uso el fijo: %s", e)
+    return snap
+
+
 def _snapshot_vivo() -> dict:
     from .mcp_client import llamar  # import tardío: el modo fijo no necesita el SDK de MCP
-    base = snapshot_fijo()
+    base = agregar_macro(snapshot_fijo())
     try:
         r = llamar([("get_yield_curve", {"curve_id": c}) for c in CURVAS_USD]
                    + [("get_yield_curve", {"curve_id": "ars-cer-soberana"}), ("get_caucion_rates", {"currency": "ARS"})])
