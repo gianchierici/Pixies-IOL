@@ -54,3 +54,12 @@ Variables opcionales: `IOL_MCP_URL`, `IOL_TOKENS`, `IOL_CALLBACK_PORT` (8765), `
 - `validate_order` **no devuelve costos ni comisiones**: solo `validated` o `requires_ddjj` (bonos en dólares piden declaración
   jurada). Para "Ver costo real" usar `simular_bono` (cuánto cobrás y cuándo, con precios de IOL).
 - La cuenta de la hackatón tiene $10.000.000 y US$10.000 sin invertir y ninguna posición.
+
+## Antes de la demo: refrescar el plan B offline
+
+```bash
+.venv/Scripts/python scripts/actualizar_fijo.py      # ≈ 1 min; pisa backend/datos/snapshot_ejemplo.json
+```
+Baja el snapshot vivo + el historial (peor caída real desde el 01/09) y lo guarda como el fijo. Si el MCP no
+responde, no toca nada. Reemplaza a `scripts/generar_snapshot.py` + `scripts/historial.py` sin depender de "Posta"
+(verificado: da los mismos números de historial que los scripts de B).
