@@ -6,3 +6,4 @@ __pycache__/
 .datos_usuarios/
 .venv/
 .iol_mcp/
+.iol_tokens.json

@@ -43,6 +43,8 @@ TTL: dict[str, int] = {
     "get_fixed_income_analytics": 43200, "get_next_corporate_events": 3600,
     "get_portfolio": 60, "get_balance": 60, "get_activities": 300,
     "get_return_evolution": 3600, "get_aum_evolution": 3600,
+    # Calcula, no opera: cuánto cobrás y cuándo si comprás un bono por un monto.
+    "simulate_fixed_income_by_amount": 60,
 }
 PERMITIDAS = frozenset(TTL)
 

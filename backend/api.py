@@ -23,12 +23,13 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from . import (categorias, cuenta, demo, impacto, incentivos, iol_mcp, mercado, opciones, primer_paso, seguimiento,
-               simulacion, swipe, verificador)
+               simulacion, simular, swipe, verificador)
 from .perfiles import CARTERAS_EJEMPLO, PERFILES, PerfilGranular
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRONTEND = os.path.join(RAIZ, "frontend", "index.html")
 SNAP_SEGUNDOS = 300
+AVISO = "Información de mercado según el perfil elegido. No es recomendación de inversión."
 
 app = FastAPI(title="Copiloto Inversor", version="0.2",
               description="Información de mercado según tu perfil, con datos del MCP de IOL (solo lectura). "
@@ -254,6 +255,15 @@ def get_simulacion(perfil: Perfil = "moderado", meses: int = 6, monto: float = 1
         ipc = []
     datos = simulacion.datos_desde_mcp(iol_mcp.cliente(), meses, hoy, ipc)
     return simulacion.correr(perfil, meses, monto, datos, hoy)
+
+
+@app.get("/api/simular")
+def get_simular(ticker: str, monto: float = 100_000, moneda: Literal["ARS", "USD_MEP", "USD_CCL"] = "ARS"):
+    """Tarjeta "cuánto ganás y cuándo" de un bono, con el cálculo de IOL (simulate_fixed_income_by_amount).
+    No compra nada. Necesita la cuenta conectada."""
+    if monto <= 0:
+        return JSONResponse(status_code=422, content={"detail": "monto positivo"})
+    return {**simular.simular_bono(ticker.upper(), monto, moneda), "aviso": AVISO}
 
 
 # ---------- errores ----------
