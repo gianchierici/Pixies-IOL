@@ -56,3 +56,20 @@ def test_vivo_cae_al_fijo_si_el_mcp_falla(monkeypatch):
     monkeypatch.setattr(mercado, "agregar_macro", lambda s: s)  # sin red en los tests
     s = mercado.get_snapshot("vivo")
     assert s["fuente_datos"].startswith("fijo (MCP no disponible")
+
+
+def _cotizacion(precio, cierre, lote=1):
+    return {"trade": {"lot_price": {"value": precio}, "previous_close_lot_price": {"value": cierre},
+                      "units_per_lot": lote, "timestamp": "2026-12-12T16:01:26-03:00"}}
+
+
+def test_acciones_variacion_desde_precios_y_caida_al_fijo():
+    base = [{"ticker": "GGAL", "precio": 1, "var": 0}, {"ticker": "YPFD", "precio": 5835.12, "var": 0.01}]
+    r = mercado.armar_acciones(["GGAL", "YPFD"], [_cotizacion(4997.71, 4932.5), RuntimeError("timeout")], base)
+    assert r[0]["precio"] == 4997.71 and r[0]["var"] == 0.01322
+    assert r[1] == base[1]
+
+
+def test_acciones_por_lote():
+    r = mercado.armar_acciones(["X"], [_cotizacion(1000, 800, lote=10)], [])
+    assert r[0]["precio"] == 100 and r[0]["var"] == 0.25

@@ -5,9 +5,10 @@ get_snapshot() devuelve el dict con el contrato de docs/logica.md ("Campos del s
 Fuente según la variable de entorno MERCADO_FUENTE:
   - "fijo" (por defecto): backend/datos/snapshot_ejemplo.json (datos reales del 12/12 14:37). Plan B offline.
   - "vivo": curvas USD/CER y caución del MCP de IOL + IPC (INDEC) y dólar/BADLAR/reservas (BCRA), encima del
-    snapshot fijo (historial, FCI y acciones siguen del fijo). Si el MCP falla, devuelve el fijo y lo avisa en
-    `fuente_datos`; si falla el BCRA o el INDEC, ese bloque queda del fijo.
-Caché: 60 s mercado (como mucho 4 llamadas al MCP por minuto) y 1 h macro.
+    snapshot fijo (historial y FCI siguen del fijo), y acciones con get_asset_quote. Si fallan las curvas o la
+    caución, devuelve el fijo y lo avisa en `fuente_datos`; si falla una acción, el BCRA o el INDEC, solo esa parte
+    queda del fijo.
+Caché: 60 s mercado (como mucho 8 llamadas al MCP por minuto) y 1 h macro.
 """
 from __future__ import annotations
 
@@ -42,6 +43,28 @@ def _bonos_cer(curva: dict) -> list[dict]:
     return [{"ticker": p["ticker"], "tir_real": round(p["tir"], 5), "vto": p.get("maturity_date"),
              "dur": round(p["modified_duration"], 3), "precio": p.get("dirty_price")}
             for p in curva["points"] if p.get("state") == "fitted"]
+
+
+def _accion(ticker: str, q: dict) -> dict:
+    """get_asset_quote → {ticker, precio, var}. var = precio / cierre anterior − 1 (decimal)."""
+    t = q["trade"]
+    precio = t["lot_price"]["value"] / (t.get("units_per_lot") or 1)
+    cierre = t["previous_close_lot_price"]["value"] / (t.get("units_per_lot") or 1)
+    return {"ticker": ticker, "precio": round(precio, 2), "var": round(precio / cierre - 1, 5) if cierre else 0.0,
+            "hora": t.get("timestamp")}
+
+
+def armar_acciones(tickers: list[str], cotizaciones: list, base: list[dict]) -> list[dict]:
+    """Una cotización por ticker; si alguna falló, queda la del snapshot fijo."""
+    fijas = {a["ticker"]: a for a in base}
+    salida = []
+    for t, q in zip(tickers, cotizaciones):
+        try:
+            salida.append(_accion(t, q))
+        except (KeyError, TypeError, ZeroDivisionError):
+            if t in fijas:
+                salida.append(fijas[t])
+    return salida
 
 
 def armar_desde_mcp(ny: dict, arg: dict, cer: dict, caucion: dict, base: dict) -> dict:
@@ -98,13 +121,19 @@ def agregar_macro(snap: dict) -> dict:
 def _snapshot_vivo() -> dict:
     from .mcp_client import llamar  # import tardío: el modo fijo no necesita el SDK de MCP
     base = agregar_macro(snapshot_fijo())
+    tickers = [a["ticker"] for a in base.get("acciones", [])]
     try:
         r = llamar([("get_yield_curve", {"curve_id": c}) for c in CURVAS_USD]
-                   + [("get_yield_curve", {"curve_id": "ars-cer-soberana"}), ("get_caucion_rates", {"currency": "ARS"})])
-        errores = [x for x in r if isinstance(x, Exception)]
+                   + [("get_yield_curve", {"curve_id": "ars-cer-soberana"}), ("get_caucion_rates", {"currency": "ARS"})]
+                   + [("get_asset_quote", {"symbol": t, "market": "BCBA", "term": "t1"}) for t in tickers])
+        curvas, cotizaciones = r[:4], r[4:]
+        errores = [x for x in curvas if isinstance(x, Exception)]
         if errores:
             raise errores[0]
-        return armar_desde_mcp(*r, base=base)
+        snap = armar_desde_mcp(*curvas, base=base)
+        snap["acciones"] = armar_acciones(tickers, cotizaciones, base.get("acciones", []))
+        snap["fuentes"]["acciones"] = "MCP get_asset_quote (BCBA, 24 h)"
+        return snap
     except Exception as e:  # noqa: BLE001 — cualquier falla del MCP cae al plan B
         log.warning("MCP no disponible, uso snapshot fijo: %s", e)
         base["fuente_datos"] = f"fijo (MCP no disponible: {type(e).__name__})"
