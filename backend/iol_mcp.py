@@ -48,6 +48,12 @@ TTL: dict[str, int] = {
 }
 PERMITIDAS = frozenset(TTL)
 
+# Validaciones: SOLO por acción explícita de la persona (botón "Ejecutar plan"), sin caché, una por orden.
+# En modo "confirmar operaciones" IOL devuelve un link de un solo uso y la persona confirma en IOL.
+# NUNCA se llama a place_* : si IOL responde con el flujo automático (validation_id) la orden no se envía.
+VALIDACIONES = frozenset({"validate_order", "validate_caucion", "update_access_mode"})
+NUNCA = ("place_", "cancel_", "accept_ddjj", "redeem", "subscribe")
+
 
 class HerramientaNoPermitida(Exception):
     pass
@@ -138,7 +144,7 @@ def _refrescar(tok: dict) -> dict:
         "grant_type": "refresh_token", "refresh_token": tok["refresh_token"], "client_id": tok["client_id"],
         "resource": SERVIDOR})
     if r.status_code >= 400:
-        desconectar()
+        _borrar_token()          # sin desconectar(): esto corre con el lock del cliente tomado (evita deadlock)
         raise SinConexion("La sesión de IOL venció: volvé a conectar la cuenta.")
     nuevo = r.json()
     nuevo.setdefault("refresh_token", tok["refresh_token"])
@@ -148,6 +154,13 @@ def _refrescar(tok: dict) -> dict:
 
 def conectado() -> bool:
     return bool((_leer("token.json") or {}).get("access_token"))
+
+
+def _borrar_token() -> None:
+    try:
+        os.remove(_ruta("token.json"))
+    except FileNotFoundError:
+        pass
 
 
 def desconectar() -> None:
@@ -203,7 +216,11 @@ class Cliente:
             self._iniciar()
             return self._post(cuerpo, False)
         if r.status_code == 401:
-            raise SinConexion("IOL rechazó el token: volvé a conectar la cuenta.")
+            # IOL revoca el token, por ejemplo, al cambiar el modo de acceso: se borra para que la web pida reconectar
+            _borrar_token()
+            self._sesion = None
+            self._cache.clear()
+            raise SinConexion("IOL cerró la sesión (por ejemplo, al cambiar el modo de acceso): volvé a conectar la cuenta.")
         r.raise_for_status()
         if "Mcp-Session-Id" in r.headers:
             self._sesion = r.headers["Mcp-Session-Id"]
@@ -264,6 +281,31 @@ class Cliente:
         if isinstance(datos, dict) and set(datos) == {"result"} and not isinstance(datos["result"], (list, dict)):
             datos = datos["result"]
         self._cache[clave] = (time.time(), datos)
+        return datos
+
+    def olvidar(self, herramienta: str) -> None:
+        """Borra de la caché las respuestas de una herramienta (ej.: el modo de acceso después de cambiarlo)."""
+        for k in [k for k in self._cache if k.startswith(herramienta + "{")]:
+            self._cache.pop(k, None)
+
+    def validar(self, herramienta: str, args: dict) -> dict:
+        """Valida UNA orden (o pide el link para cambiar el modo de acceso). Sin caché. No ejecuta nada."""
+        if herramienta not in VALIDACIONES or herramienta.startswith(NUNCA):
+            raise HerramientaNoPermitida(f"{herramienta} no está permitida.")
+        with self._lock:
+            if not self._sesion:
+                self._iniciar()
+            res = self._rpc("tools/call", {"name": herramienta, "arguments": args})
+            self.llamadas += 1
+        texto = " ".join(c.get("text", "") for c in res.get("content", []) if c.get("type") == "text")
+        datos = res.get("structuredContent")
+        if datos is None:
+            try:
+                datos = json.loads(texto)
+            except json.JSONDecodeError:
+                datos = {"texto": texto}
+        if res.get("isError"):
+            return {"error": True, "mensaje": (datos.get("message") if isinstance(datos, dict) else None) or texto[:300]}
         return datos
 
     def varias(self, pedidos: list[tuple[str, dict]]) -> list:

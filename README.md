@@ -53,7 +53,7 @@ Cada vez que abrís la app, lo primero es **"¿Cuál es tu perfil inversor?"**:
 | **Agresivo** | Buscás el mayor crecimiento y aceptás caídas fuertes. | 10% pesos · 10% CER · 40% dólares · 40% acciones |
 
 Elegí el perfil que te dio **el test oficial de IOL**. Si no lo sabés, o sentís que no te representa, tocá
-**"Armá tu mapa a medida"** (paso 4).
+**"Armá tu mapa a medida"** (paso 5).
 
 **Todo lo que ves después cambia según el perfil.** Lo podés cambiar cuando quieras: desde el botón
 **"Perfil …"** de arriba o con los botones Conservador / Moderado / Agresivo del inicio. Probá cambiarlo
@@ -100,13 +100,24 @@ De arriba hacia abajo:
 > **Ver con una cartera de ejemplo / Ver con mi cuenta**: con la cuenta conectada podés alternar entre tu
 > cartera real y una de ejemplo.
 
-### 3. Explorar
+### 3. Mis inversiones
+
+Una tarjeta por cada cosa que tenés (y por la plata sin invertir):
+- **Hoy**: cuánto se movió y cuánto ganaste o perdiste en pesos.
+- **Lo que viene**: el próximo pago de tus bonos y cuánto cobrarías.
+- **Cómo te afecta**: explicado según el tipo de inversión.
+
+Además, **escenarios con números** para toda la cartera (*"si pasa X, a tu cartera le pasa Y"*): sube el
+riesgo país, suben las tasas, el dólar MEP sube 10%, la inflación viene más alta, las acciones repiten su
+peor caída. Son para entender la cartera, no predicciones.
+
+### 4. Explorar
 
 Muestra las opciones que entran en tu perfil: caución, bonos CER, bonos en dólares y acciones, cada una
 con su tarjeta. Si tildás **"Ver también opciones de perfiles más arriesgados"**, aparece un escalón más
 de riesgo, con aviso.
 
-### 4. Mi mapa: tu perfil, mercado por mercado
+### 5. Mi mapa: tu perfil, mercado por mercado
 
 Un perfil no siempre refleja lo que querés: podés ser conservador en pesos y animarte con CEDEARs. Acá
 respondés con **inversiones reales**: cada tarjeta muestra cuánto rinde, su **peor caída real desde el
@@ -128,7 +139,7 @@ mercado, si te animás y hasta qué caída, si es "para aprender" o si por ahora
 
 El mapa no reemplaza el test oficial de IOL, que es obligatorio.
 
-### 5. Primer depósito
+### 6. Primer depósito
 
 Pensado para quien abrió la cuenta y todavía no depositó:
 
@@ -143,7 +154,7 @@ Pensado para quien abrió la cuenta y todavía no depositó:
   - misiones para avanzar.
 - **Depositar en IOL**: el depósito lo hacés siempre en IOL; la app no mueve plata.
 
-### 6. Seguimiento
+### 7. Seguimiento
 
 Compara lo que **declarás** (tu perfil) con lo que **hacés** (tu cartera y tus operaciones, leídas una
 vez por día).
@@ -155,11 +166,30 @@ vez por día).
 
 Hay casos de demo para ver cómo reacciona según cómo invierte cada persona y cuántas semanas pasan.
 
-### 7. Simulación
+### 8. Simulación
 
 **"¿Qué tan acertadas fueron las recomendaciones?"**: elegís desde cuándo (3 a 12 meses) y un monto, y la
 app simula con el **historial real del MCP** cómo le habría ido a la cartera de cada perfil. La primera vez
 tarda hasta un minuto y medio, porque baja el historial; después queda guardado.
+
+Arriba, **el plan con tu plata**: si seguís las recomendaciones de la web con el saldo real de tu cuenta,
+cuánto ganarías en N meses, con los supuestos a la vista y un escenario "si sale mal". Lo compara con dejar
+la plata quieta y con ponerla toda en caución. Es una simulación: no se mueve nada.
+
+### 9. Prueba real (cuenta de la hackathon)
+
+Ejecuta los planes de la web con la **plata ficticia de la hackathon**: 3 carteras en paralelo
+(conservador, moderado y agresivo), cada una con un tercio de tus pesos y de tus dólares.
+
+1. **Fijá el plan** con tu saldo de ahora. Todavía no se envía nada.
+2. Para cada orden, apretá el botón: la app la **valida** con el MCP (`validate_order` /
+   `validate_caucion`).
+3. IOL te devuelve un **link de confirmación de un solo uso** y la confirmás vos en IOL.
+
+**La app nunca envía órdenes sola** y si IOL responde con el flujo automático, no se manda nada. Para
+validar órdenes, la conexión tiene que estar en modo **"confirmar operaciones"**; en solo lectura IOL no lo
+permite. El botón *"Cambiar modo en IOL"* te lleva a cambiarlo. Después, la pantalla compara el valor de
+cada cartera con lo que se proyectaba y con haber dejado la plata quieta.
 
 ---
 
@@ -193,6 +223,9 @@ backend/swipe.py     mapa a medida por mercado
 backend/primer_paso.py, incentivos.py   primer depósito
 backend/seguimiento.py, comportamiento.py, categorias.py, catalogo.py   seguimiento y categoría a medida
 backend/simulacion.py   simulación hacia atrás
+backend/plan.py      plan con tu plata (proyección con el saldo real)
+backend/mis_inversiones.py   cada tenencia y escenarios
+backend/ejecucion.py prueba real: plan, validación y link de confirmación (nunca place_*)
 frontend/index.html  la web
 docs/                contratos y detalle de cada parte
 tests/               pytest
