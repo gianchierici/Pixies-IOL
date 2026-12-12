@@ -1,0 +1,643 @@
+{
+ "asof": "2026-12-12T14:37:09-03:00",
+ "caucion": {
+  "tna": 0.2,
+  "min": 100000.0,
+  "dias": 1
+ },
+ "ipc": {
+  "mes": "2026-10",
+  "var": 0.0217,
+  "prev": null
+ },
+ "bcra": {
+  "mayorista": 1629.0,
+  "minorista": null,
+  "badlar": 0.235,
+  "reservas": null
+ },
+ "mep": 1655.79,
+ "usd": [
+  {
+   "ticker": "GD29D",
+   "ley": "NY",
+   "tir": 0.1042,
+   "dur": 1.124,
+   "precio": 53.79,
+   "proximo_pago": "2027-01-09",
+   "dias": 26,
+   "pago_proximo": 10.299999999999999,
+   "mep": 1654.5266778211565
+  },
+  {
+   "ticker": "GD30D",
+   "ley": "NY",
+   "tir": 0.14424,
+   "dur": 1.431,
+   "precio": 52.25,
+   "proximo_pago": "2027-01-09",
+   "dias": 26,
+   "pago_proximo": 8.24,
+   "mep": 1653.768803827751
+  },
+  {
+   "ticker": "GD35D",
+   "ley": "NY",
+   "tir": 0.13294,
+   "dur": 4.451,
+   "precio": 68.13,
+   "proximo_pago": "2027-01-09",
+   "dias": 26,
+   "pago_proximo": 2.0625,
+   "mep": 1656.8671657126083
+  },
+  {
+   "ticker": "GD38D",
+   "ley": "NY",
+   "tir": 0.13115,
+   "dur": 3.658,
+   "precio": 73.36,
+   "proximo_pago": "2027-01-09",
+   "dias": 26,
+   "pago_proximo": 2.5,
+   "mep": 1649.8726826608506
+  },
+  {
+   "ticker": "GD41D",
+   "ley": "NY",
+   "tir": 0.128,
+   "dur": 4.714,
+   "precio": 64.48,
+   "proximo_pago": "2027-01-09",
+   "dias": 26,
+   "pago_proximo": 1.7500000000000002,
+   "mep": 1656.5851426799006
+  },
+  {
+   "ticker": "GD46D",
+   "ley": "NY",
+   "tir": 0.12089,
+   "dur": 5.033,
+   "precio": 60.36,
+   "proximo_pago": "2027-01-09",
+   "dias": 26,
+   "pago_proximo": 4.145225,
+   "mep": 1654.5884691848908
+  },
+  {
+   "ticker": "AO27D",
+   "ley": "AR",
+   "tir": 0.02609,
+   "dur": 0.83,
+   "precio": 103.21,
+   "proximo_pago": "2026-12-30",
+   "dias": 16,
+   "pago_proximo": 0.5,
+   "mep": 1656.7920744113944
+  },
+  {
+   "ticker": "AO28D",
+   "ley": "AR",
+   "tir": 0.18563,
+   "dur": 1.49,
+   "precio": 82.44,
+   "proximo_pago": "2026-12-30",
+   "dias": 16,
+   "pago_proximo": 0.5,
+   "mep": 1655.197719553615
+  },
+  {
+   "ticker": "AL29D",
+   "ley": "AR",
+   "tir": 0.14292,
+   "dur": 1.064,
+   "precio": 51.56,
+   "proximo_pago": "2027-01-09",
+   "dias": 26,
+   "pago_proximo": 10.299999999999999,
+   "mep": 1648.683281613654
+  },
+  {
+   "ticker": "AO29D",
+   "ley": "AR",
+   "tir": 0.18469,
+   "dur": 2.193,
+   "precio": 75.24,
+   "proximo_pago": "2026-12-30",
+   "dias": 16,
+   "pago_proximo": 0.5,
+   "mep": 1653.552764486975
+  },
+  {
+   "ticker": "AN29D",
+   "ley": "AR",
+   "tir": 0.1854,
+   "dur": 2.273,
+   "precio": 75.13,
+   "proximo_pago": "2027-05-30",
+   "dias": 167,
+   "pago_proximo": 3.25,
+   "mep": 1651.992146945295
+  },
+  {
+   "ticker": "AL30D",
+   "ley": "AR",
+   "tir": 0.15728,
+   "dur": 1.406,
+   "precio": 51.27,
+   "proximo_pago": "2027-01-11",
+   "dias": 28,
+   "pago_proximo": 8.24,
+   "mep": 1655.785839672323
+  },
+  {
+   "ticker": "AL35D",
+   "ley": "AR",
+   "tir": 0.14537,
+   "dur": 4.356,
+   "precio": 64.5,
+   "proximo_pago": "2027-01-09",
+   "dias": 26,
+   "pago_proximo": 2.0625,
+   "mep": 1650.3412403100774
+  },
+  {
+   "ticker": "AE38D",
+   "ley": "AR",
+   "tir": 0.15701,
+   "dur": 3.406,
+   "precio": 66.96,
+   "proximo_pago": "2027-01-09",
+   "dias": 26,
+   "pago_proximo": 2.5,
+   "mep": 1654.041816009558
+  },
+  {
+   "ticker": "AL41D",
+   "ley": "AR",
+   "tir": 0.14199,
+   "dur": 4.512,
+   "precio": 60.45,
+   "proximo_pago": "2027-01-09",
+   "dias": 26,
+   "pago_proximo": 1.7500000000000002,
+   "mep": 1654.5693961952027
+  }
+ ],
+ "cer": [
+  {
+   "ticker": "X29E7",
+   "tir_real": 0.0031,
+   "vto": "2027-01-29",
+   "dur": 0.126,
+   "precio": 107.59
+  },
+  {
+   "ticker": "TZXM7",
+   "tir_real": 0.04476,
+   "vto": "2027-03-31",
+   "dur": 0.281,
+   "precio": 239.81
+  },
+  {
+   "ticker": "TZXA7",
+   "tir_real": 0.02073,
+   "vto": "2027-04-30",
+   "dur": 0.368,
+   "precio": 133.6
+  },
+  {
+   "ticker": "TZXY7",
+   "tir_real": 0.04598,
+   "vto": "2027-05-31",
+   "dur": 0.44,
+   "precio": 130.32
+  },
+  {
+   "ticker": "TZX27",
+   "tir_real": 0.05238,
+   "vto": "2027-06-30",
+   "dur": 0.515,
+   "precio": 426.02
+  },
+  {
+   "ticker": "TZXS7",
+   "tir_real": 0.07164,
+   "vto": "2027-09-30",
+   "dur": 0.741,
+   "precio": 114.89
+  },
+  {
+   "ticker": "TZXO7",
+   "tir_real": 0.07555,
+   "vto": "2027-10-29",
+   "dur": 0.813,
+   "precio": 104.05
+  },
+  {
+   "ticker": "TZXD7",
+   "tir_real": 0.10401,
+   "vto": "2027-12-15",
+   "dur": 0.908,
+   "precio": 293.22
+  },
+  {
+   "ticker": "TZXM8",
+   "tir_real": 0.10745,
+   "vto": "2028-03-31",
+   "dur": 1.17,
+   "precio": 106.03
+  },
+  {
+   "ticker": "TZX28",
+   "tir_real": 0.1182,
+   "vto": "2028-06-30",
+   "dur": 1.382,
+   "precio": 368.54
+  },
+  {
+   "ticker": "TZXS8",
+   "tir_real": 0.1159,
+   "vto": "2028-09-29",
+   "dur": 1.608,
+   "precio": 99.7
+  },
+  {
+   "ticker": "TX28",
+   "tir_real": 0.10431,
+   "vto": "2028-11-09",
+   "dur": 1.01,
+   "precio": 1431.1
+  },
+  {
+   "ticker": "TZXD8",
+   "tir_real": 0.10907,
+   "vto": "2028-12-15",
+   "dur": 1.808,
+   "precio": 90.1
+  },
+  {
+   "ticker": "TZXM9",
+   "tir_real": 0.1021,
+   "vto": "2029-03-28",
+   "dur": 2.076,
+   "precio": 96.89
+  },
+  {
+   "ticker": "TX31",
+   "tir_real": 0.13377,
+   "vto": "2031-11-30",
+   "dur": 2.123,
+   "precio": 1454.47
+  },
+  {
+   "ticker": "DICP",
+   "tir_real": 0.12593,
+   "vto": "2033-12-31",
+   "dur": 2.481,
+   "precio": 49299.74
+  },
+  {
+   "ticker": "DIP0",
+   "tir_real": 0.12833,
+   "vto": "2033-12-31",
+   "dur": 2.468,
+   "precio": 49007.07
+  },
+  {
+   "ticker": "PAP0",
+   "tir_real": 0.12979,
+   "vto": "2038-12-31",
+   "dur": 5.328,
+   "precio": 31779.65
+  },
+  {
+   "ticker": "PARP",
+   "tir_real": 0.12716,
+   "vto": "2038-12-31",
+   "dur": 5.358,
+   "precio": 32229.77
+  },
+  {
+   "ticker": "CUAP",
+   "tir_real": 0.11585,
+   "vto": "2045-12-31",
+   "dur": 8.172,
+   "precio": 38806.4
+  }
+ ],
+ "acciones": [
+  {
+   "ticker": "GGAL",
+   "precio": 4954.5,
+   "var": 0.00446
+  },
+  {
+   "ticker": "YPFD",
+   "precio": 5835.12,
+   "var": 0.00432
+  },
+  {
+   "ticker": "PAMP",
+   "precio": 4426.87,
+   "var": -0.0052
+  },
+  {
+   "ticker": "BMA",
+   "precio": 9682.27,
+   "var": -0.00028
+  }
+ ],
+ "fuentes": {
+  "caucion": "MCP get_caucion_rates",
+  "usd": "MCP get_yield_curve (usd-ley-nueva-york, usd-ley-argentina)",
+  "cer": "MCP get_yield_curve (ars-cer-soberana)",
+  "acciones": "API REST IOL /broker/market-data/{s}/quote",
+  "mep": "MCP get_yield_curve (MEP implícito AL30D)",
+  "ipc": "EJEMPLO (foto de referencia del prompt, 12/12 14:07): reemplazar por INDEC vía datos.gob.ar (tarea A)",
+  "bcra": "EJEMPLO (foto de referencia del prompt): reemplazar por API BCRA v4 (tarea A)",
+  "historial": "MCP get_price_history (cierres diarios 01/09-11/12/2026)",
+  "fci": "MCP get_fci_funds + get_price_history (cuotaparte); mínimo: VERIFICAR"
+ },
+ "historial": {
+  "PRCPPEB": {
+   "peor_dia": 0.00045,
+   "fecha_peor_dia": "2026-09-25",
+   "peor_caida_periodo": 0.0,
+   "sigma_1d": 0.00083,
+   "ruedas": 66,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "rend_periodo": 0.05205
+  },
+  "TZXD7": {
+   "peor_dia": -0.00901,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.0149,
+   "sigma_1d": 0.00333,
+   "ruedas": 68,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "rend_periodo": 0.07044
+  },
+  "TZX28": {
+   "peor_dia": -0.01093,
+   "fecha_peor_dia": "2026-11-06",
+   "peor_caida_periodo": -0.01916,
+   "sigma_1d": 0.00467,
+   "ruedas": 68,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "rend_periodo": 0.05672
+  },
+  "GD30D": {
+   "peor_dia": -0.04183,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.15638,
+   "sigma_1d": 0.01679,
+   "ruedas": 68,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "rend_periodo": -0.09389
+  },
+  "AL30D": {
+   "peor_dia": -0.04561,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.15571,
+   "sigma_1d": 0.01615,
+   "ruedas": 68,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "rend_periodo": -0.08699
+  },
+  "GD35D": {
+   "peor_dia": -0.03803,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.20005,
+   "sigma_1d": 0.01869,
+   "ruedas": 68,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "rend_periodo": -0.13819
+  },
+  "GGAL": {
+   "peor_dia": -0.06865,
+   "fecha_peor_dia": "2026-12-01",
+   "peor_caida_periodo": -0.36462,
+   "sigma_1d": 0.03203,
+   "ruedas": 68,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "rend_periodo": -0.30135,
+   "ultimo": null
+  },
+  "YPFD": {
+   "peor_dia": -0.07214,
+   "fecha_peor_dia": "2026-11-05",
+   "peor_caida_periodo": -0.3878,
+   "sigma_1d": 0.02937,
+   "ruedas": 68,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "rend_periodo": -0.30336
+  },
+  "IOLDOLD": {
+   "peor_dia": -0.00686,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.01961,
+   "rend_periodo": 0.0033,
+   "desde": "2026-08-31",
+   "hasta": "2026-12-11",
+   "ultimo": 1.095651
+  },
+  "IOLCAMA": {
+   "peor_dia": -0.0001,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.0001,
+   "rend_periodo": 0.06788,
+   "desde": "2026-08-31",
+   "hasta": "2026-12-11",
+   "ultimo": 12.830271
+  },
+  "AO27D": {
+   "peor_dia": -0.01415,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.03035,
+   "rend_periodo": 0.00929,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 103.2
+  },
+  "AO29D": {
+   "peor_dia": -0.05781,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.23217,
+   "rend_periodo": -0.16799,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 75.33
+  },
+  "T30A7": {
+   "peor_dia": -0.00372,
+   "fecha_peor_dia": "2026-11-24",
+   "peor_caida_periodo": -0.00905,
+   "rend_periodo": 0.06722,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 141.993
+  },
+  "YMCXO": {
+   "peor_dia": -0.03122,
+   "fecha_peor_dia": "2026-09-10",
+   "peor_caida_periodo": -0.05862,
+   "rend_periodo": 0.02801,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 180200.0
+  },
+  "TTCAO": {
+   "peor_dia": -0.03379,
+   "fecha_peor_dia": "2026-11-02",
+   "peor_caida_periodo": -0.05039,
+   "rend_periodo": 0.03414,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 171150.0
+  },
+  "VSCRO": {
+   "peor_dia": -0.02753,
+   "fecha_peor_dia": "2026-11-25",
+   "peor_caida_periodo": -0.05058,
+   "rend_periodo": 0.03074,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 174050.0
+  },
+  "QQQ": {
+   "peor_dia": -0.06202,
+   "fecha_peor_dia": "2026-11-05",
+   "peor_caida_periodo": -0.11066,
+   "rend_periodo": 0.00222,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 56450.0
+  },
+  "XLV": {
+   "peor_dia": -0.03282,
+   "fecha_peor_dia": "2026-11-27",
+   "peor_caida_periodo": -0.06218,
+   "rend_periodo": 0.15389,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 10910.0
+  },
+  "RSP": {
+   "peor_dia": -0.0568,
+   "fecha_peor_dia": "2026-11-05",
+   "peor_caida_periodo": -0.0568,
+   "rend_periodo": 0.07872,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 12470.0
+  },
+  "XLP": {
+   "peor_dia": -0.02123,
+   "fecha_peor_dia": "2026-11-05",
+   "peor_caida_periodo": -0.04854,
+   "rend_periodo": 0.16243,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 9840.0
+  },
+  "BRKB": {
+   "peor_dia": -0.02434,
+   "fecha_peor_dia": "2026-09-17",
+   "peor_caida_periodo": -0.04958,
+   "rend_periodo": 0.23432,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 44880.0
+  },
+  "NVDA": {
+   "peor_dia": -0.10432,
+   "fecha_peor_dia": "2026-11-20",
+   "peor_caida_periodo": -0.42795,
+   "rend_periodo": -0.34768,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 9400.0
+  },
+  "GOOGL": {
+   "peor_dia": -0.1349,
+   "fecha_peor_dia": "2026-10-29",
+   "peor_caida_periodo": -0.19098,
+   "rend_periodo": -0.11238,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 8175.0
+  },
+  "SPY": {
+   "peor_dia": -0.04419,
+   "fecha_peor_dia": "2026-11-05",
+   "peor_caida_periodo": -0.04806,
+   "rend_periodo": 0.02622,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 20740.0
+  },
+  "AAPL": {
+   "peor_dia": -0.02847,
+   "fecha_peor_dia": "2026-09-29",
+   "peor_caida_periodo": -0.06683,
+   "rend_periodo": 0.15545,
+   "desde": "2026-09-01",
+   "hasta": "2026-12-11",
+   "ultimo": 29880.0
+  }
+ },
+ "fci": [
+  {
+   "ticker": "IOLCAMA",
+   "nombre": "IOL Cash Management",
+   "tipo": "plazo_fijo_pesos",
+   "moneda": "ARS",
+   "rend_diario": 0.0006441,
+   "minimo": null
+  },
+  {
+   "ticker": "PRCPPEB",
+   "nombre": "Premier Renta Corto Plazo En Pesos",
+   "tipo": "plazo_fijo_pesos",
+   "moneda": "ARS",
+   "rend_diario": 0.0005025,
+   "minimo": null
+  },
+  {
+   "ticker": "IOLDOLD",
+   "nombre": "IOL Dólar Ahorro Plus",
+   "tipo": "renta_fija_dolares",
+   "moneda": "USD",
+   "rend_diario": 3.23e-05,
+   "minimo": null
+  }
+ ],
+ "descripciones": {
+  "IOLDOLD": "IOL Dólar Ahorro Plus",
+  "IOLCAMA": "IOL Cash Management",
+  "AO27D": "BONO TESORO NACIONAL 6% 29/10/27 USD",
+  "AO29D": "BONO TESORO NACIONAL 6% 31/10/29 USD",
+  "T30A7": "BONO TESORO NAC CAP V.30/04/27",
+  "YMCXO": "On Ypf Sociedad 8,75% Vto. 11/09/31",
+  "TTCAO": "On Tecpetrol S.A. 7.625% V 22/01/33 Regs",
+  "VSCRO": "On Vista Energy Cl.26 Vto. 10/10/31 U$S",
+  "QQQ": "Cedear Invesco Qqq Trust",
+  "XLV": "Cedear State Street Health Care Select Sector Spdr",
+  "RSP": "CEDEAR INVESCO S&P 500 EQUAL WEIGHT ETF",
+  "XLP": "Cedear State Street Consumer Staples Select Sector",
+  "BRKB": "Cedear Berkshire Hathaway Inc.",
+  "NVDA": "Cedear Nvidia Corporation",
+  "GOOGL": "Cedear Alphabet Inc. Cl. A",
+  "SPY": "Cedear Spdr S&P 500",
+  "AAPL": "Cedear Apple Inc."
+ }
+}
