@@ -23,7 +23,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from . import (categorias, cuenta, demo, impacto, incentivos, iol_mcp, mercado, noticias, opciones, primer_paso, seguimiento,
-               simulacion, simular, swipe, verificador)
+               simulacion, simular, swipe)
 from .perfiles import CARTERAS_EJEMPLO, PERFILES, PerfilGranular
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -97,10 +97,6 @@ class ConRespuestas(BaseModel):
 class PrimerPaso(ConRespuestas):
     ahorro: float = Field(500_000, gt=0)
     dias: int = Field(0, ge=0, description="días desde que abrió la cuenta")
-
-
-class Verificar(BaseModel):
-    texto: str = Field(..., min_length=3, max_length=5000)
 
 
 class SeguimientoDemo(ConRespuestas):
@@ -228,11 +224,6 @@ def post_primer_paso(body: PrimerPaso):
 @app.post("/api/incentivos")
 def post_incentivos(body: PrimerPaso):
     return incentivos.todos(snap(), _swipe(body.respuestas), body.ahorro, body.dias)
-
-
-@app.post("/api/verificar")
-def post_verificar(body: Verificar):
-    return verificador.verificar(body.texto, snap())
 
 
 @app.get("/api/seguimiento/casos")

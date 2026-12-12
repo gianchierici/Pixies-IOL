@@ -106,7 +106,7 @@ footer{font-size:13px;color:var(--mute);text-align:center;padding:16px 24px}
 <script>
 const VISTAS = [
   ["perfil","Mi perfil","fa-user"],["inicio","Inicio","fa-house"],["explorar","Explorar","fa-compass"],["mapa","Mi mapa","fa-layer-group"],
-  ["deposito","Primer depósito","fa-piggy-bank"],["seguimiento","Seguimiento","fa-chart-line"],["simulacion","Simulación","fa-flask"],["verificar","¿Es estafa?","fa-shield-halved"]
+  ["deposito","Primer depósito","fa-piggy-bank"],["seguimiento","Seguimiento","fa-chart-line"],["simulacion","Simulación","fa-flask"]
 ];
 const st = {vista:"inicio", perfil:"moderado", riesgoso:false, respuestas:{}, explicando:null,
             seg:{perfil:"conservador", caso:"tecnologia", semanas:4}, salud:null, origen:"cuenta", sim:{meses:6, monto:1000000}, ahorro:500000, dias:15, eleccion:null};
@@ -456,31 +456,6 @@ const VIEWS = {
         </table></div>
       <details class="card"><summary>Cómo se calculó</summary><ul>${d.notas.map(n=>`<li class="small">${esc(n)}</li>`).join("")}</ul></details>
       <div class="small mute">${esc(d.aviso)}</div>`;
-  },
-
-  async verificar(){
-    const EJ = ["Invertí con nosotros y duplicá tu plata en 30 días. Garantizado. Transferí al CBU 0000003100012345678901",
-                "Ganá 5% diario en USDT, cupos limitados, escribime por WhatsApp",
-                "Hola! Te escribimos de IOL, validá tu cuenta en invertironIine.com/login con tu clave",
-                "Plazo fijo UVA al 3% anual + inflación en el banco"];
-    $("#main").innerHTML = `
-      <h1>¿Es estafa?</h1><div class="mute">Pegá el mensaje o la publicidad que te llegó. Lo comparamos con lo que paga hoy el mercado regulado.</div>
-      <div class="card"><textarea id="tx" rows="5" placeholder="Pegá acá el mensaje…"></textarea>
-        <div class="row" style="margin-top:10px">${EJ.map((e,i)=>`<button class="chip" data-e="${i}">Ejemplo ${i+1}</button>`).join("")}<span style="flex:1"></span><button class="btn" id="go">Revisar</button></div></div>
-      <div id="res"></div>`;
-    document.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { $("#tx").value = EJ[b.dataset.e]; });
-    $("#go").onclick = async () => {
-      const texto = $("#tx").value.trim(); if(texto.length < 3) return;
-      $("#res").innerHTML = `<div class="mute">Revisando…</div>`;
-      try{
-        const r = await api("/api/verificar", {texto});
-        $("#res").innerHTML = `<div class="card row" style="align-items:flex-start;flex-wrap:nowrap"><div class="semaforo ${r.nivel}"></div>
-          <div><h2>${esc(r.titulo)}</h2><div class="small mute">Puntaje de alerta: ${r.puntaje}/100</div>
-          ${r.motivos.length ? `<ul>${r.motivos.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>` : `<p>No encontramos señales de alerta.</p>`}</div></div>
-          ${r.alternativa ? `<h2>${esc(r.alternativa.texto)}</h2><div class="grid">${(r.alternativa.opciones||[]).map(tarjeta).join("")}</div>` : ""}
-          <div class="small mute">${esc(r.aclaracion)}</div>`;
-      }catch(e){ $("#res").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
-    };
   },
 };
 
