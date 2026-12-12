@@ -469,6 +469,16 @@ function conexion(){
   const s = st.salud;
   $("#asof").textContent = s ? `Datos al ${new Date(s.asof).toLocaleString("es-AR",{dateStyle:"short",timeStyle:"short"})} · ${s.fuente}` : "API sin conexión";
   if(s?.error) $("#asof").title = s.error;
+  if(s?.actualizando){
+    // el snapshot en vivo se arma en segundo plano: avisar y recargar la vista cuando llegue
+    $("#asof").innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Trayendo datos en vivo del MCP de IOL… (mientras tanto: ${esc(s.fuente)})`;
+    clearTimeout(window._esperaMCP);
+    window._esperaMCP = setTimeout(async () => {
+      try{ st.salud = await api("/api/salud"); }catch(e){}
+      conexion();
+      if(st.salud && !st.salud.actualizando) ir(st.vista);
+    }, 8000);
+  }
   $("#conexion").innerHTML = !s ? "" : s.conectada
     ? `<span class="badge s-ok"><i class="fa-solid fa-lock"></i> Cuenta IOL conectada</span> <button class="chip" id="salir">Desconectar</button>`
     : `<a class="btn" style="display:inline-flex;align-items:center;height:38px;text-decoration:none" href="/auth/iol"><i class="fa-solid fa-link"></i>&nbsp;Conectar mi cuenta IOL</a>`;
